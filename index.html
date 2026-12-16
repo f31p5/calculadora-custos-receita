@@ -5,23 +5,82 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Calculadora de Custos por Receita</title>
   <meta name="description" content="Descubra quanto custa produzir uma receita, quanto investir, o que sobra e por quanto vender com margem líquida de 30%.">
+  <meta name="theme-color" content="#f7f0e3">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500;1,9..144,600&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+
+  <a class="skip" href="#entrada">Pular para o formulário</a>
+
   <header class="hero">
-    <p class="eyebrow">Projeto de Extensão · precificação para quem produz comida</p>
-    <h1>Calculadora de Custos por Receita</h1>
-    <p>Informe sua cidade e a receita. O app identifica os ingredientes, estima preços médios da sua região e soma insumos, mão de obra, gás, energia e equipamentos para sugerir o preço de venda com <strong>30% de margem líquida</strong>.</p>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Projeto de Extensão · precificação para quem produz comida</p>
+
+        <h1>Calculadora de Custos <em>por Receita</em></h1>
+
+        <p class="lede">
+          Informe sua cidade e a receita. O app identifica os ingredientes, estima preços médios da sua região e soma insumos, mão de obra, gás, energia e equipamentos para sugerir o preço de venda com <strong>30% de margem líquida</strong>.
+        </p>
+
+        <div class="hero-mark" aria-hidden="true">
+          <svg viewBox="0 0 420 60" fill="none" xmlns="http://www.w3.org/2000/svg" role="img">
+            <path d="M10 45 C 70 20, 130 55, 190 35 S 320 15, 410 40" stroke="#2a1e17" stroke-width="1.2" stroke-linecap="round" opacity=".55"/>
+            <path d="M14 30 C 30 24, 40 22, 52 26" stroke="#b5502a" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="60" cy="28" r="2" fill="#b5502a"/>
+            <path d="M96 18 c 0 -6 8 -6 8 0 c 0 4 -4 5 -4 9" stroke="#5a6b48" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M120 14 c 0 -6 8 -6 8 0 c 0 4 -4 5 -4 9" stroke="#5a6b48" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M144 18 c 0 -6 8 -6 8 0 c 0 4 -4 5 -4 9" stroke="#5a6b48" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <aside class="hero-aside" aria-hidden="true">
+        <svg class="steam-illustration" viewBox="0 0 220 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#2a1e17" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M70 140 q 6 -22 -2 -42 q -6 -16 4 -32" opacity=".7"/>
+            <path d="M110 138 q -8 -26 0 -48 q 6 -18 -4 -34" opacity=".55"/>
+            <path d="M150 142 q 8 -24 0 -46 q -6 -18 6 -34" opacity=".7"/>
+          </g>
+          <g stroke="#b5502a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M40 150 q 70 26 140 0"/>
+            <path d="M46 168 q 64 42 128 0"/>
+            <path d="M56 188 q 54 34 108 0"/>
+          </g>
+          <g stroke="#5a6b48" stroke-width="1.4" stroke-linecap="round">
+            <path d="M180 60 c 8 -18 30 -22 44 -8 c -10 18 -32 22 -44 8 z" fill="none"/>
+            <path d="M188 62 c 10 -8 20 -12 32 -12" opacity=".7"/>
+          </g>
+        </svg>
+        <div class="stamp">
+          <span>margem</span>
+          <strong>líquida<br>de 30%</strong>
+        </div>
+      </aside>
+    </div>
+    <div class="hero-rule" aria-hidden="true"><span></span><i>receita · custo · preço</i><span></span></div>
   </header>
 
   <main>
-    <section class="card" aria-labelledby="entrada">
-      <h2 id="entrada">1. Sua cidade e sua receita</h2>
+
+    <section class="sheet" aria-labelledby="entrada">
+      <header class="sheet-head">
+        <div class="sheet-number" aria-hidden="true">01</div>
+        <div class="sheet-title">
+          <p class="kicker">Capítulo um</p>
+          <h2 id="entrada">Sua cidade <em>e sua receita</em></h2>
+        </div>
+        <hr class="rule" aria-hidden="true">
+      </header>
+
       <div class="grid two">
-        <label>Cidade
+        <label class="field">Cidade
           <input id="city" type="text" placeholder="Ex.: Maringá" autocomplete="address-level2">
         </label>
-        <label>Estado (UF)
+        <label class="field">Estado (UF)
           <select id="uf">
             <option>AC</option><option>AL</option><option>AP</option><option>AM</option>
             <option>BA</option><option>CE</option><option>DF</option><option>ES</option>
@@ -34,7 +93,7 @@
         </label>
       </div>
 
-      <label>Link da receita
+      <label class="field">Link da receita
         <span class="inline">
           <input id="recipe-link" type="url" placeholder="https://exemplo.com/receita-do-bolo">
           <button id="extract-link" type="button" class="secondary">Extrair do link</button>
@@ -42,7 +101,7 @@
       </label>
       <p id="link-status" class="status" role="status"></p>
 
-      <label>Ou cole o texto da receita, um ingrediente por linha
+      <label class="field">Ou cole o texto da receita, um ingrediente por linha
         <textarea id="recipe-text" rows="11"></textarea>
       </label>
 
@@ -52,70 +111,97 @@
       </div>
     </section>
 
-    <section class="card" aria-labelledby="ajustes">
-      <h2 id="ajustes">2. Tempo, equipamentos e margem</h2>
+    <section class="sheet" aria-labelledby="ajustes">
+      <header class="sheet-head">
+        <div class="sheet-number" aria-hidden="true">02</div>
+        <div class="sheet-title">
+          <p class="kicker">Capítulo dois</p>
+          <h2 id="ajustes">Tempo, equipamentos <em>e margem</em></h2>
+        </div>
+        <hr class="rule" aria-hidden="true">
+      </header>
+
       <div class="grid three">
-        <label>Rendimento (unidades ou fatias)
+        <label class="field">Rendimento (unidades ou fatias)
           <input id="yield-units" type="number" min="0" step="1" value="12">
         </label>
-        <label>Tempo ativo de preparo (min)
+        <label class="field">Tempo ativo de preparo (min)
           <input id="labor-minutes" type="number" min="0" step="1" value="30">
         </label>
-        <label>Valor da sua hora (R$)
+        <label class="field">Valor da sua hora (R$)
           <input id="labor-rate" type="number" min="0" step="0.5" value="20">
         </label>
-        <label>Tarifa de energia (R$/kWh)
+        <label class="field">Tarifa de energia (R$/kWh)
           <input id="energy-tariff" type="number" min="0" step="0.01" value="0.85">
         </label>
-        <label>Botijão de gás 13 kg (R$)
+        <label class="field">Botijão de gás 13 kg (R$)
           <input id="gas-bottle-price" type="number" min="0" step="1" value="110">
         </label>
-        <label>Embalagem total (R$)
+        <label class="field">Embalagem total (R$)
           <input id="packaging-cost" type="number" min="0" step="0.5" value="6">
         </label>
-        <label>Outros custos (R$)
+        <label class="field">Outros custos (R$)
           <input id="other-cost" type="number" min="0" step="0.5" value="0">
         </label>
-        <label>Margem líquida desejada (%)
+        <label class="field">Margem líquida desejada (%)
           <input id="margin" type="number" min="0" max="95" step="1" value="30">
         </label>
       </div>
 
+      <p class="perf-label" aria-hidden="true"><span></span>perfuração</p>
       <h3>Tempo de uso de cada equipamento</h3>
-      <div class="grid three">
-        <label data-equipment data-type="electric" data-power-kw="2">Forno elétrico (min)
+
+      <div class="grid three equipment">
+        <label class="field" data-equipment data-type="electric" data-power-kw="2">Forno elétrico (min)
           <input type="number" min="0" step="1" value="40">
         </label>
-        <label data-equipment data-type="gas" data-gas-kg-hour="0.25">Fogão ou forno a gás (min)
+        <label class="field" data-equipment data-type="gas" data-gas-kg-hour="0.25">Fogão ou forno a gás (min)
           <input type="number" min="0" step="1" value="0">
         </label>
-        <label data-equipment data-type="electric" data-power-kw="0.35">Batedeira (min)
+        <label class="field" data-equipment data-type="electric" data-power-kw="0.35">Batedeira (min)
           <input type="number" min="0" step="1" value="10">
         </label>
-        <label data-equipment data-type="electric" data-power-kw="1.2">Micro-ondas (min)
+        <label class="field" data-equipment data-type="electric" data-power-kw="1.2">Micro-ondas (min)
           <input type="number" min="0" step="1" value="0">
         </label>
-        <label data-equipment data-type="electric" data-power-kw="0.5">Liquidificador (min)
+        <label class="field" data-equipment data-type="electric" data-power-kw="0.5">Liquidificador (min)
           <input type="number" min="0" step="1" value="0">
         </label>
-        <label data-equipment data-type="electric" data-power-kw="1.5">Air fryer (min)
+        <label class="field" data-equipment data-type="electric" data-power-kw="1.5">Air fryer (min)
           <input type="number" min="0" step="1" value="0">
         </label>
       </div>
       <p class="hint">Potências médias estimadas: forno elétrico 2,0 kW, batedeira 0,35 kW, micro-ondas 1,2 kW, liquidificador 0,5 kW, air fryer 1,5 kW e fogão a gás 0,25 kg/h. Ajuste os tempos para a sua receita.</p>
     </section>
 
-    <section id="results" class="card" aria-labelledby="resultado" hidden>
-      <h2 id="resultado">3. Resultado da precificação</h2>
-      <div class="summary">
-        <div><span>Investimento nas embalagens</span><strong id="investment">-</strong></div>
-        <div><span>Custo completo da receita</span><strong id="total-cost">-</strong></div>
-        <div class="highlight"><span>Preço de venda sugerido</span><strong id="sale-price">-</strong></div>
-        <div><span>Preço por unidade</span><strong id="price-per-unit">-</strong></div>
-        <div><span>Lucro líquido</span><strong id="profit">-</strong></div>
-        <div><span>Valor das sobras</span><strong id="leftover-value">-</strong></div>
+    <section id="results" class="sheet receipt" aria-labelledby="resultado" hidden>
+      <header class="sheet-head">
+        <div class="sheet-number" aria-hidden="true">03</div>
+        <div class="sheet-title">
+          <p class="kicker">Capítulo três</p>
+          <h2 id="resultado">Resultado <em>da precificação</em></h2>
+        </div>
+        <hr class="rule" aria-hidden="true">
+      </header>
+
+      <div class="sale-block">
+        <div class="sale-block-head">
+          <p class="kicker invert">Ficha de preço · sugerido</p>
+          <h3>Preço de venda</h3>
+        </div>
+        <div class="sale-price" id="sale-price">-</div>
+        <p class="sale-block-foot">Margem líquida embutida conforme ajustes do capítulo dois.</p>
       </div>
 
+      <div class="summary">
+        <div class="rec-row"><span>Investimento nas embalagens</span><i aria-hidden="true"></i><strong id="investment">-</strong></div>
+        <div class="rec-row"><span>Custo completo da receita</span><i aria-hidden="true"></i><strong id="total-cost">-</strong></div>
+        <div class="rec-row"><span>Preço por unidade</span><i aria-hidden="true"></i><strong id="price-per-unit">-</strong></div>
+        <div class="rec-row"><span>Lucro líquido</span><i aria-hidden="true"></i><strong id="profit">-</strong></div>
+        <div class="rec-row"><span>Valor das sobras</span><i aria-hidden="true"></i><strong id="leftover-value">-</strong></div>
+      </div>
+
+      <p class="perf-label" aria-hidden="true"><span></span>perfuração</p>
       <h3>Ingredientes: quanto comprar e quanto sobra</h3>
       <div class="table-wrap">
         <table>
@@ -134,18 +220,24 @@
         </table>
       </div>
 
+      <p class="perf-label" aria-hidden="true"><span></span>perfuração</p>
       <h3>De onde vem o custo</h3>
       <ul id="breakdown" class="breakdown"></ul>
       <p id="result-note" class="hint"></p>
+
       <div class="actions">
         <button id="print" type="button" class="secondary">Imprimir ou salvar em PDF</button>
       </div>
     </section>
+
   </main>
 
   <footer>
-    <p>Projeto de Extensão de Felippe de Oliveira Lima. Preços são estimativas editáveis, não preços ao vivo de supermercado.</p>
+    <div class="foot-rule" aria-hidden="true"></div>
+    <p class="foot-kicker">Margem justa para quem cozinha</p>
+    <p class="foot-credit">Projeto de Extensão de <strong>Felippe de Oliveira Lima</strong>. Preços são estimativas editáveis, não preços ao vivo de supermercado.</p>
   </footer>
+
   <script src="app.js"></script>
 </body>
 </html>
