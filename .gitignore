@@ -1,0 +1,18 @@
+# Segredos nunca entram no repositório
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials.json
+secrets.json
+
+# Sistema e editores
+.DS_Store
+.vscode/
+.idea/
+
+# Dependências e build, se um dia existirem
+node_modules/
+dist/
