@@ -923,3 +923,15 @@ input[type="number"]{ -moz-appearance: textfield; }
   overflow: hidden; clip: rect(0,0,0,0);
   white-space: nowrap; border: 0;
 }
+/* Refinos pos-verificacao visual */
+.sale-price{ letter-spacing: 0; }
+.table-hint{ display: none; }
+tbody td small{ display: block; margin-top: 3px; font-weight: 400; color: var(--ink-mute); font-size: 12.5px; line-height: 1.35; }
+.breakdown li{ display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+.breakdown li::after{ display: none; }
+.breakdown li::before{ flex: 0 0 auto; }
+@media (max-width: 640px){
+  .inline input{ flex: none; height: 52px; }
+  .table-hint{ display: block; margin: 10px 0 0; font-size: 12.5px; font-style: italic; color: var(--ink-mute); }
+  .table-wrap{ box-shadow: inset -18px 0 18px -18px rgba(42,30,23,.45); }
+}
