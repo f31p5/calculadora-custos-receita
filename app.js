@@ -113,6 +113,9 @@ function parseIngredientLine(linha) {
   let s = raw.trim();
   s = s.replace(/^\s*(?:[-*•·–—]|\d+[.)])\s+/, '');
 
+  if (/\ba gosto\b/i.test(s) && !parseQuantity(s)) {
+    return { raw: raw, quantity: 1, unit: 'pitada', name: s.replace(/\s*a gosto\s*$/i, '').trim() };
+  }
   const qty = parseQuantity(s);
   let quantity = null;
   let rest = s;
@@ -142,7 +145,15 @@ function parseIngredientLine(linha) {
     { re: /^(fatias?)\b/i, unit: 'fatia' },
     { re: /^(folhas?)\b/i, unit: 'folha' },
     { re: /^(d[uú]zias?)\b/i, unit: 'duzia' },
-    { re: /^(bandejas?)\b/i, unit: 'bandeja' }
+    { re: /^(bandejas?)\b/i, unit: 'bandeja' },
+    { re: /^(potes?)\b/i, unit: 'pacote' },
+    { re: /^(vidros?)\b/i, unit: 'pacote' },
+    { re: /^(envelopes?|sach[eê]s?)\b/i, unit: 'pacote' },
+    { re: /^(tabletes?)\b/i, unit: 'pacote' },
+    { re: /^(ma[cç]os?)\b/i, unit: 'pacote' },
+    { re: /^(cabe[cç]as?)\b/i, unit: 'unidade' },
+    { re: /^(garrafas?)\b/i, unit: 'pacote' },
+    { re: /^(barras?)\b/i, unit: 'pacote' }
   ];
 
   let unit = null;
@@ -341,6 +352,198 @@ const INGREDIENT_DB = [
   { keys: ['milho'], label: 'Milho em conserva', packageAmount: 170, base: 'g', packageLabel: 'lata de 170 g', price: 4.99 },
   { keys: ['ervilha'], label: 'Ervilha em conserva', packageAmount: 170, base: 'g', packageLabel: 'lata de 170 g', price: 4.99 },
   { keys: ['vinagre'], label: 'Vinagre', packageAmount: 750, base: 'ml', packageLabel: 'garrafa de 750 ml', price: 4.99 },
+
+{ keys: ['pimentao'], label: 'Pimentão verde', packageAmount: 500, base: 'g', packageLabel: 'bandeja de 500 g', price: 5.99 },
+{ keys: ['pimentao', 'vermelho'], label: 'Pimentão vermelho', packageAmount: 500, base: 'g', packageLabel: 'bandeja de 500 g', price: 8.99 },
+{ keys: ['chocolate meio amargo'], label: 'Chocolate meio amargo', packageAmount: 200, base: 'g', packageLabel: 'barra de 200 g', price: 12.90 },
+{ keys: ['chocolate ao leite'], label: 'Chocolate ao leite', packageAmount: 200, base: 'g', packageLabel: 'barra de 200 g', price: 11.90 },
+{ keys: ['iogurte natural'], label: 'Iogurte natural', packageAmount: 1000, base: 'g', packageLabel: 'pote de 1 kg', price: 12.90 },
+{ keys: ['requeijao'], label: 'Requeijão cremoso', packageAmount: 200, base: 'g', packageLabel: 'copo de 200 g', price: 8.90 },
+{ keys: ['gelatina sem sabor'], label: 'Gelatina sem sabor', packageAmount: 24, base: 'g', packageLabel: 'caixa de 24 g (12 folhas)', price: 5.90 },
+{ keys: ['gelatina', 'envelope'], label: 'Gelatina saborizada', packageAmount: 85, base: 'g', packageLabel: 'caixa de 85 g', price: 4.50 },
+{ keys: ['mandioca'], label: 'Mandioca/aipim', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 6.99 },
+{ keys: ['abobrinha'], label: 'Abobrinha verde', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 7.99 },
+{ keys: ['berinjela'], label: 'Berinjela', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 8.99 },
+{ keys: ['bacon'], label: 'Bacon em fatias', packageAmount: 300, base: 'g', packageLabel: 'pacote de 300 g', price: 19.90 },
+{ keys: ['linguica calabresa'], label: 'Linguiça calabresa', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 18.90 },
+{ keys: ['linguica toscana'], label: 'Linguiça toscana', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 17.90 },
+{ keys: ['costelinha de porco'], label: 'Costelinha de porco', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 29.90 },
+{ keys: ['camarao'], label: 'Camarão médio limpo', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 49.90 },
+{ keys: ['couve'], label: 'Couve manteiga', packageAmount: 500, base: 'g', packageLabel: 'maço de 500 g', price: 6.99 },
+{ keys: ['maca'], label: 'Maçã fuji', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 12.90 },
+{ keys: ['abacaxi'], label: 'Abacaxi pérola', packageAmount: 1, base: 'un', packageLabel: 'unidade (~1,3 kg)', price: 9.99 },
+{ keys: ['morango'], label: 'Morango', packageAmount: 300, base: 'g', packageLabel: 'bandeja de 300 g', price: 12.90 },
+{ keys: ['chantilly'], label: 'Chantilly em pó', packageAmount: 200, base: 'g', packageLabel: 'caixa de 200 g', price: 9.90 },
+{ keys: ['castanha de caju'], label: 'Castanha de caju', packageAmount: 200, base: 'g', packageLabel: 'pacote de 200 g', price: 19.90 },
+{ keys: ['nozes'], label: 'Nozes sem casca', packageAmount: 200, base: 'g', packageLabel: 'pacote de 200 g', price: 24.90 },
+{ keys: ['amendoim'], label: 'Amendoim torrado', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 9.90 },
+{ keys: ['caldo de galinha'], label: 'Caldo de galinha em tablete', packageAmount: 60, base: 'g', packageLabel: 'caixa de 60 g (6 cubos)', price: 4.99 },
+{ keys: ['caldo de carne'], label: 'Caldo de carne em tablete', packageAmount: 60, base: 'g', packageLabel: 'caixa de 60 g (6 cubos)', price: 4.99 },
+{ keys: ['molho shoyu'], label: 'Molho shoyu', packageAmount: 500, base: 'ml', packageLabel: 'frasco de 500 ml', price: 12.90 },
+{ keys: ['file de tilapia'], label: 'Filé de tilápia', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 34.90 },
+{ keys: ['salmao'], label: 'Salmão em postas', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 79.90 },
+{ keys: ['lombo suino'], label: 'Lombo suíno', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 24.90 },
+{ keys: ['pernil'], label: 'Pernil suíno', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 21.90 },
+{ keys: ['massa de pastel'], label: 'Massa de pastel', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 9.90 },
+{ keys: ['massa folhada'], label: 'Massa folhada', packageAmount: 800, base: 'g', packageLabel: 'pacote de 800 g', price: 14.90 },
+{ keys: ['cream cheese'], label: 'Cream cheese', packageAmount: 150, base: 'g', packageLabel: 'pote de 150 g', price: 9.90 },
+{ keys: ['nata'], label: 'Nata', packageAmount: 300, base: 'g', packageLabel: 'pote de 300 g', price: 8.90 },
+{ keys: ['acucar mascavo'], label: 'Açúcar mascavo', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 7.90 },
+{ keys: ['acucar de confeiteiro'], label: 'Açúcar de confeiteiro', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 8.90 },
+{ keys: ['acucar cristal'], label: 'Açúcar cristal', packageAmount: 1000, base: 'g', packageLabel: 'pacote de 1 kg', price: 5.49 },
+{ keys: ['farinha de aveia'], label: 'Farinha de aveia', packageAmount: 200, base: 'g', packageLabel: 'pacote de 200 g', price: 9.90 },
+{ keys: ['farinha integral'], label: 'Farinha de trigo integral', packageAmount: 1000, base: 'g', packageLabel: 'pacote de 1 kg', price: 8.90 },
+{ keys: ['tapioca'], label: 'Goma de tapioca', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 9.90 },
+{ keys: ['sagu'], label: 'Sagu', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 9.90 },
+{ keys: ['canjica'], label: 'Canjica', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 7.90 },
+{ keys: ['milho de pipoca'], label: 'Milho de pipoca', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 6.90 },
+{ keys: ['lentilha'], label: 'Lentilha', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 8.90 },
+{ keys: ['grao-de-bico'], label: 'Grão-de-bico', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 9.90 },
+{ keys: ['ervilha seca'], label: 'Ervilha seca', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 8.90 },
+{ keys: ['quinoa'], label: 'Quinoa em grãos', packageAmount: 200, base: 'g', packageLabel: 'pacote de 200 g', price: 13.90 },
+{ keys: ['chia'], label: 'Chia', packageAmount: 200, base: 'g', packageLabel: 'pacote de 200 g', price: 12.90 },
+{ keys: ['linhaca'], label: 'Linhaça dourada', packageAmount: 200, base: 'g', packageLabel: 'pacote de 200 g', price: 8.90 },
+{ keys: ['gergelim'], label: 'Gergelim', packageAmount: 100, base: 'g', packageLabel: 'pacote de 100 g', price: 6.90 },
+{ keys: ['uva-passa'], label: 'Uva-passa preta', packageAmount: 200, base: 'g', packageLabel: 'pacote de 200 g', price: 9.90 },
+{ keys: ['ameixa seca'], label: 'Ameixa seca sem caroço', packageAmount: 200, base: 'g', packageLabel: 'pacote de 200 g', price: 14.90 },
+{ keys: ['damasco'], label: 'Damasco seco', packageAmount: 200, base: 'g', packageLabel: 'pacote de 200 g', price: 16.90 },
+{ keys: ['coco fresco'], label: 'Coco verde', packageAmount: 1, base: 'un', packageLabel: 'unidade', price: 6.99 },
+{ keys: ['leite de amendoas'], label: 'Leite de amêndoas', packageAmount: 1000, base: 'ml', packageLabel: 'caixa de 1 L', price: 15.90 },
+{ keys: ['vinagre'], label: 'Vinagre de álcool', packageAmount: 500, base: 'ml', packageLabel: 'frasco de 500 ml', price: 4.50 },
+{ keys: ['molho ingles'], label: 'Molho inglês', packageAmount: 150, base: 'ml', packageLabel: 'frasco de 150 ml', price: 7.90 },
+{ keys: ['mostarda'], label: 'Mostarda', packageAmount: 200, base: 'g', packageLabel: 'pote de 200 g', price: 6.90 },
+{ keys: ['ketchup'], label: 'Ketchup', packageAmount: 340, base: 'g', packageLabel: 'frasco de 340 g', price: 7.90 },
+{ keys: ['maionese'], label: 'Maionese', packageAmount: 500, base: 'g', packageLabel: 'pote de 500 g', price: 10.90 },
+{ keys: ['bicarbonato'], label: 'Bicarbonato de sódio', packageAmount: 100, base: 'g', packageLabel: 'caixa de 100 g', price: 3.50 },
+{ keys: ['cremor tartaro'], label: 'Cremor de tártaro', packageAmount: 100, base: 'g', packageLabel: 'pacote de 100 g', price: 12.90 },
+{ keys: ['corante'], label: 'Corante alimentício', packageAmount: 30, base: 'ml', packageLabel: 'frasco de 30 ml', price: 4.50 },
+{ keys: ['essencia', 'baunilha'], label: 'Essência de baunilha', packageAmount: 30, base: 'ml', packageLabel: 'frasco de 30 ml', price: 4.90 },
+{ keys: ['rum'], label: 'Rum', packageAmount: 500, base: 'ml', packageLabel: 'garrafa de 500 ml', price: 39.90 },
+{ keys: ['conhaque'], label: 'Conhaque', packageAmount: 500, base: 'ml', packageLabel: 'garrafa de 500 ml', price: 49.90 },
+{ keys: ['vinho branco'], label: 'Vinho branco seco', packageAmount: 750, base: 'ml', packageLabel: 'garrafa de 750 ml', price: 29.90 },
+{ keys: ['vinho tinto'], label: 'Vinho tinto seco', packageAmount: 750, base: 'ml', packageLabel: 'garrafa de 750 ml', price: 34.90 },
+{ keys: ['cerveja'], label: 'Cerveja', packageAmount: 355, base: 'ml', packageLabel: 'lata de 355 ml', price: 4.50 },
+{ keys: ['refrigerante guarana'], label: 'Refrigerante guaraná', packageAmount: 2000, base: 'ml', packageLabel: 'garrafa de 2 L', price: 9.90 },
+{ keys: ['suco de laranja'], label: 'Suco de laranja', packageAmount: 1000, base: 'ml', packageLabel: 'garrafa de 1 L', price: 12.90 },
+{ keys: ['polpa de fruta'], label: 'Polpa de fruta', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 9.90 },
+{ keys: ['goiabada'], label: 'Goiabada cascão', packageAmount: 500, base: 'g', packageLabel: 'pote de 500 g', price: 12.90 },
+{ keys: ['marmelada'], label: 'Marmelada', packageAmount: 500, base: 'g', packageLabel: 'pote de 500 g', price: 12.90 },
+{ keys: ['geleia'], label: 'Geleia de frutas', packageAmount: 240, base: 'g', packageLabel: 'pote de 240 g', price: 9.90 },
+{ keys: ['pasta de amendoim'], label: 'Pasta de amendoim', packageAmount: 400, base: 'g', packageLabel: 'pote de 400 g', price: 15.90 },
+{ keys: ['nutella'], label: 'Creme de avelã', packageAmount: 350, base: 'g', packageLabel: 'pote de 350 g', price: 22.90 },
+{ keys: ['creme de avela'], label: 'Creme de avelã', packageAmount: 350, base: 'g', packageLabel: 'pote de 350 g', price: 22.90 },
+{ keys: ['pipoca', 'pronta'], label: 'Pipoca de micro-ondas', packageAmount: 100, base: 'g', packageLabel: 'caixa de 100 g', price: 5.90 },
+{ keys: ['batata palha'], label: 'Batata palha', packageAmount: 160, base: 'g', packageLabel: 'pacote de 160 g', price: 8.90 },
+{ keys: ['farofa pronta'], label: 'Farofa pronta', packageAmount: 250, base: 'g', packageLabel: 'pacote de 250 g', price: 6.90 },
+{ keys: ['tempero pronto'], label: 'Tempero pronto', packageAmount: 100, base: 'g', packageLabel: 'pacote de 100 g', price: 5.90 },
+{ keys: ['paprica'], label: 'Páprica defumada', packageAmount: 50, base: 'g', packageLabel: 'pacote de 50 g', price: 7.90 },
+{ keys: ['curcuma'], label: 'Cúrcuma/açafrão-da-terra', packageAmount: 50, base: 'g', packageLabel: 'pacote de 50 g', price: 6.90 },
+{ keys: ['acafrao'], label: 'Açafrão-da-terra', packageAmount: 50, base: 'g', packageLabel: 'pacote de 50 g', price: 6.90 },
+{ keys: ['cominho'], label: 'Cominho em pó', packageAmount: 50, base: 'g', packageLabel: 'pacote de 50 g', price: 5.90 },
+{ keys: ['noz-moscada'], label: 'Noz-moscada', packageAmount: 30, base: 'g', packageLabel: 'pacote de 30 g', price: 8.90 },
+{ keys: ['oregano'], label: 'Orégano', packageAmount: 20, base: 'g', packageLabel: 'pacote de 20 g', price: 4.90 },
+{ keys: ['manjericao'], label: 'Manjericão desidratado', packageAmount: 20, base: 'g', packageLabel: 'pacote de 20 g', price: 4.90 },
+{ keys: ['tomilho'], label: 'Tomilho', packageAmount: 20, base: 'g', packageLabel: 'pacote de 20 g', price: 5.90 },
+{ keys: ['coentro'], label: 'Coentro fresco', packageAmount: 100, base: 'g', packageLabel: 'maço de 100 g', price: 3.99 },
+{ keys: ['cebolinha'], label: 'Cebolinha', packageAmount: 100, base: 'g', packageLabel: 'maço de 100 g', price: 3.99 },
+{ keys: ['alho-poro'], label: 'Alho-poró', packageAmount: 500, base: 'g', packageLabel: 'maço de 500 g', price: 7.90 },
+{ keys: ['salsao'], label: 'Salsão/aipo', packageAmount: 500, base: 'g', packageLabel: 'maço de 500 g', price: 6.90 },
+{ keys: ['aipo'], label: 'Aipo', packageAmount: 500, base: 'g', packageLabel: 'maço de 500 g', price: 6.90 },
+{ keys: ['pepino'], label: 'Pepino', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 6.90 },
+{ keys: ['alface'], label: 'Alface crespa', packageAmount: 300, base: 'g', packageLabel: 'pé de 300 g', price: 4.99 },
+{ keys: ['rucula'], label: 'Rúcula', packageAmount: 200, base: 'g', packageLabel: 'maço de 200 g', price: 5.90 },
+{ keys: ['espinafre'], label: 'Espinafre', packageAmount: 300, base: 'g', packageLabel: 'maço de 300 g', price: 5.90 },
+{ keys: ['brocolis'], label: 'Brócolis', packageAmount: 500, base: 'g', packageLabel: 'unidade (~500 g)', price: 6.99 },
+{ keys: ['couve-flor'], label: 'Couve-flor', packageAmount: 1000, base: 'g', packageLabel: 'unidade (~1 kg)', price: 8.90 },
+{ keys: ['vagem'], label: 'Vagem', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 9.90 },
+{ keys: ['ervilha fresca'], label: 'Ervilha fresca em vagem', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 15.90 },
+{ keys: ['milho verde'], label: 'Milho verde em espiga', packageAmount: 1, base: 'un', packageLabel: 'espiga', price: 3.50 },
+{ keys: ['abobora'], label: 'Abóbora cabotiá', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 6.90 },
+{ keys: ['chuchu'], label: 'Chuchu', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 5.90 },
+{ keys: ['beterraba'], label: 'Beterraba', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 6.90 },
+{ keys: ['rabanete'], label: 'Rabanete', packageAmount: 500, base: 'g', packageLabel: 'maço de 500 g', price: 5.90 },
+{ keys: ['gengibre'], label: 'Gengibre', packageAmount: 200, base: 'g', packageLabel: 'bandeja de 200 g', price: 5.90 },
+{ keys: ['pimenta dedo-de-moca'], label: 'Pimenta dedo-de-moça', packageAmount: 100, base: 'g', packageLabel: 'bandeja de 100 g', price: 5.90 },
+{ keys: ['pimenta calabresa'], label: 'Pimenta calabresa em flocos', packageAmount: 50, base: 'g', packageLabel: 'pacote de 50 g', price: 6.90 },
+{ keys: ['limao siciliano'], label: 'Limão siciliano', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 12.90 },
+{ keys: ['laranja'], label: 'Laranja pera', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 6.90 },
+{ keys: ['tangerina'], label: 'Tangerina/mexerica', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 7.90 },
+{ keys: ['mexerica'], label: 'Mexerica', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 7.90 },
+{ keys: ['mamao'], label: 'Mamão papaia', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 8.90 },
+{ keys: ['manga'], label: 'Manga palmer', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 8.90 },
+{ keys: ['maracuja'], label: 'Maracujá', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 12.90 },
+{ keys: ['melancia'], label: 'Melancia', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 4.90 },
+{ keys: ['melao'], label: 'Melão', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 6.90 },
+{ keys: ['pera'], label: 'Pera williams', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 12.90 },
+{ keys: ['uva'], label: 'Uva niagara', packageAmount: 500, base: 'g', packageLabel: 'bandeja de 500 g', price: 8.90 },
+{ keys: ['kiwi'], label: 'Kiwi', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 19.90 },
+{ keys: ['pessego'], label: 'Pêssego', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 14.90 },
+{ keys: ['ameixa'], label: 'Ameixa fresca', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 14.90 },
+{ keys: ['figo'], label: 'Figo', packageAmount: 500, base: 'g', packageLabel: 'bandeja de 500 g', price: 15.90 },
+{ keys: ['caqui'], label: 'Caqui', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 8.90 },
+{ keys: ['goiaba'], label: 'Goiaba', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 8.90 },
+{ keys: ['queijo prato'], label: 'Queijo prato', packageAmount: 500, base: 'g', packageLabel: 'peça de 500 g', price: 29.90 },
+{ keys: ['queijo provolone'], label: 'Queijo provolone', packageAmount: 500, base: 'g', packageLabel: 'peça de 500 g', price: 49.90 },
+{ keys: ['queijo gorgonzola'], label: 'Queijo gorgonzola', packageAmount: 200, base: 'g', packageLabel: 'peça de 200 g', price: 29.90 },
+{ keys: ['queijo ricota'], label: 'Queijo ricota', packageAmount: 400, base: 'g', packageLabel: 'peça de 400 g', price: 19.90 },
+{ keys: ['queijo cottage'], label: 'Queijo cottage', packageAmount: 200, base: 'g', packageLabel: 'pote de 200 g', price: 9.90 },
+{ keys: ['queijo coalho'], label: 'Queijo coalho', packageAmount: 500, base: 'g', packageLabel: 'peça de 500 g', price: 29.90 },
+{ keys: ['catupiry'], label: 'Requeijão Catupiry', packageAmount: 200, base: 'g', packageLabel: 'pote de 200 g', price: 12.90 },
+{ keys: ['peito de peru'], label: 'Peito de peru fatiado', packageAmount: 200, base: 'g', packageLabel: 'pacote de 200 g', price: 15.90 },
+{ keys: ['mortadela'], label: 'Mortadela fatiada', packageAmount: 200, base: 'g', packageLabel: 'pacote de 200 g', price: 8.90 },
+{ keys: ['salame'], label: 'Salame fatiado', packageAmount: 150, base: 'g', packageLabel: 'pacote de 150 g', price: 14.90 },
+{ keys: ['paio'], label: 'Paio', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 17.90 },
+{ keys: ['charque'], label: 'Charque/carne seca', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 29.90 },
+{ keys: ['carne seca'], label: 'Carne seca', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 39.90 },
+{ keys: ['figado'], label: 'Fígado bovino', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 19.90 },
+{ keys: ['moela'], label: 'Moela de frango', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 14.90 },
+{ keys: ['sardinha'], label: 'Sardinha fresca', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 19.90 },
+{ keys: ['atum'], label: 'Atum fresco', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 59.90 },
+{ keys: ['bacalhau'], label: 'Bacalhau salgado', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 89.90 },
+{ keys: ['polvo'], label: 'Polvo', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 89.90 },
+{ keys: ['lula'], label: 'Lula', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 49.90 },
+{ keys: ['mexilhao'], label: 'Mexilhão', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 29.90 },
+{ keys: ['ostra'], label: 'Ostra', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 49.90 },
+{ keys: ['frango inteiro'], label: 'Frango inteiro', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 14.90 },
+{ keys: ['coxa'], label: 'Coxa/sobrecoxa de frango', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 17.90 },
+{ keys: ['sobrecoxa'], label: 'Sobrecoxa de frango', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 17.90 },
+{ keys: ['asa de frango'], label: 'Asa de frango', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 19.90 },
+{ keys: ['file mignon'], label: 'Filé mignon', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 79.90 },
+{ keys: ['alcatra'], label: 'Alcatra', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 54.90 },
+{ keys: ['picanha'], label: 'Picanha', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 89.90 },
+{ keys: ['contrafile'], label: 'Contrafilé', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 59.90 },
+{ keys: ['acem'], label: 'Acém', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 34.90 },
+{ keys: ['musculo'], label: 'Músculo bovino', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 29.90 },
+{ keys: ['rabada'], label: 'Rabada bovina', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 39.90 },
+{ keys: ['ossobuco'], label: 'Ossobuco', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 39.90 },
+{ keys: ['costela bovina'], label: 'Costela bovina', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 39.90 },
+{ keys: ['carne de sol'], label: 'Carne de sol', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 49.90 },
+{ keys: ['torresmo'], label: 'Torresmo pronto', packageAmount: 200, base: 'g', packageLabel: 'pacote de 200 g', price: 14.90 },
+{ keys: ['banha'], label: 'Banha de porco', packageAmount: 500, base: 'g', packageLabel: 'pote de 500 g', price: 14.90 },
+{ keys: ['azeite de dende'], label: 'Azeite de dendê', packageAmount: 200, base: 'ml', packageLabel: 'frasco de 200 ml', price: 14.90 },
+{ keys: ['leite de coco em po'], label: 'Leite de coco em pó', packageAmount: 200, base: 'g', packageLabel: 'pacote de 200 g', price: 9.90 },
+{ keys: ['acucar demerara'], label: 'Açúcar demerara', packageAmount: 1000, base: 'g', packageLabel: 'pacote de 1 kg', price: 8.90 },
+{ keys: ['melado'], label: 'Melado de cana', packageAmount: 500, base: 'g', packageLabel: 'pote de 500 g', price: 9.90 },
+{ keys: ['rapadura'], label: 'Rapadura', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 9.90 },
+{ keys: ['quirera'], label: 'Quirera de milho', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 4.90 },
+{ keys: ['canjiquinha'], label: 'Canjiquinha', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 5.90 },
+{ keys: ['arroz integral'], label: 'Arroz integral', packageAmount: 1000, base: 'g', packageLabel: 'pacote de 1 kg', price: 8.90 },
+{ keys: ['arroz parboilizado'], label: 'Arroz parboilizado', packageAmount: 1000, base: 'g', packageLabel: 'pacote de 1 kg', price: 6.90 },
+{ keys: ['macarrao parafuso'], label: 'Macarrão parafuso', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 5.90 },
+{ keys: ['macarrao penne'], label: 'Macarrão penne', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 5.90 },
+{ keys: ['lasanha massa'], label: 'Massa para lasanha', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 7.90 },
+{ keys: ['nhoque'], label: 'Nhoque', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 8.90 },
+{ keys: ['capeletti'], label: 'Capeletti', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 15.90 },
+{ keys: ['pizza massa'], label: 'Massa de pizza', packageAmount: 400, base: 'g', packageLabel: 'pacote de 400 g', price: 8.90 },
+{ keys: ['pao de forma'], label: 'Pão de forma', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 7.90 },
+{ keys: ['pao frances'], label: 'Pão francês', packageAmount: 1000, base: 'g', packageLabel: 'kg', price: 17.90 },
+{ keys: ['farinha de pao'], label: 'Farinha de pão', packageAmount: 1000, base: 'g', packageLabel: 'pacote de 1 kg', price: 7.90 },
+{ keys: ['biscoito cream cracker'], label: 'Biscoito cream cracker', packageAmount: 400, base: 'g', packageLabel: 'pacote de 400 g', price: 8.90 },
+{ keys: ['bolacha recheada'], label: 'Bolacha recheada', packageAmount: 130, base: 'g', packageLabel: 'pacote de 130 g', price: 4.50 },
+{ keys: ['wafer'], label: 'Wafer', packageAmount: 100, base: 'g', packageLabel: 'pacote de 100 g', price: 4.90 },
+{ keys: ['marshmallow'], label: 'Marshmallow', packageAmount: 100, base: 'g', packageLabel: 'pacote de 100 g', price: 8.90 },
+{ keys: ['confete'], label: 'Confeitos coloridos', packageAmount: 100, base: 'g', packageLabel: 'pacote de 100 g', price: 5.90 },
+{ keys: ['granulado colorido'], label: 'Granulado colorido', packageAmount: 150, base: 'g', packageLabel: 'pacote de 150 g', price: 5.90 },
   { keys: ['agua', 'água'], label: 'Água', packageAmount: 1000, base: 'ml', packageLabel: '1 litro da rede', price: 0.01 }
 ];
 
@@ -383,6 +586,63 @@ function findIngredient(name) {
 function estimatePrice(ingredient, uf) {
   const factor = UF_FACTOR[uf] || 1;
   return Math.round(ingredient.price * factor * 100) / 100;
+}
+
+function fallbackPriceEstimate(name, baseQuantity) {
+  const raw = String(name || '').toLowerCase();
+  const norm = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const qty = baseQuantity && Number(baseQuantity.amount) > 0 ? Number(baseQuantity.amount) : (Number(baseQuantity) > 0 ? Number(baseQuantity) : 100);
+
+  const categories = [
+    { key: 'proteina', re: /(file mignon|picanha|alcatra|contrafile|bacalhau|camarao|salmao|polvo|lula|ostra|mexilhao|atum|lagosta|siri|camar|fil[eé]|picanha)/i, pricePerKg: 79.9, unit: 'g' },
+    { key: 'peixe', re: /(tilapia|sardinha|peixe|merluza|corvina|tambaqui|pirarucu|pintado|sarda|anchova|truta)/i, pricePerKg: 34.9, unit: 'g' },
+    { key: 'carne', re: /(carne|boi|bovin|frango|coxa|sobrecoxa|asa|peito de frango|suino|porco|pernil|lombo|costela|linguica|lingui[cç]a|bacon|paio|salame|mortadela|presunto|peru|charque|carne seca|carne de sol|acem|musculo|coxao|patinho|alcatra|maminha|cupim|costelinha|torresmo|figado|moela|rabada|ossobuco)/i, pricePerKg: 32.9, unit: 'g' },
+    { key: 'laticinio', re: /(queijo|requeijao|requeijão|catupiry|cream cheese|ricota|cottage|coalho|gorgonzola|provolone|prato|mussarela|parmesao|iogurte|leite|creme de leite|nata|chantilly|manteiga|margarina|ovo)/i, pricePerKg: 34.9, unit: 'g' },
+    { key: 'fruta', re: /(maca|banana|laranja|limao|tangerina|mexerica|mamao|manga|maracuja|melancia|melao|pera|uva|kiwi|pessego|ameixa|figo|caqui|goiaba|abacaxi|morango|mirtilo|framboesa|amora|cereja|abacate|coco|fruta)/i, pricePerKg: 11.9, unit: 'g' },
+    { key: 'legume', re: /(batata|cebola|alho|tomate|cenoura|abobrinha|berinjela|pimentao|pimentão|pepino|alface|rucula|espinafre|brocolis|couve|repolho|vagem|ervilha|milho|abobora|chuchu|beterraba|rabanete|gengibre|salsao|aipo|alho-poro|cebolinha|coentro|salsa|legume|verdura|salada)/i, pricePerKg: 7.9, unit: 'g' },
+    { key: 'grao_farinha', re: /(arroz|feijao|feijão|lentilha|grao-de-bico|grao de bico|quinoa|chia|linhaca|aveia|farinha|polvilho|fuba|fubá|tapioca|goma|amido|maisena|macarrao|macarrão|massa|lasanha|nhoque|capeletti|pao|pão|biscoito|bolacha|wafer|sagu|canjica|milho de pipoca|amendoim|castanha|nozes|amendoa|amêndoa|gergelim|semente|granola|cereal|trigo|centeio|cevada|farelo|farinha de rosca)/i, pricePerKg: 12.9, unit: 'g' },
+    { key: 'tempero', re: /(sal|acucar|açúcar|tempero|oregano|orégano|manjericao|tomilho|alecrim|louro|cominho|paprica|páprica|curcuma|acafrao|açafrão|noz-moscada|canela|cravo|pimenta-do-reino|pimenta calabresa|pimenta|colorau|erva|especiaria|bicarbonato|cremor tartaro|fermento|baunilha|essencia|corante)/i, pricePerKg: 29.9, unit: 'g' },
+    { key: 'molho', re: /(molho|catchup|ketchup|mostarda|maionese|shoyu|vinagre|azeite|oleo|óleo|gordura|banha|dende|dendê|extrato de tomate|polpa de tomate)/i, pricePerKg: 19.9, unit: 'ml' },
+    { key: 'doce', re: /(chocolate|acucar de confeiteiro|confeito|granulado|marshmallow|geleia|goiabada|marmelada|mel|melado|rapadura|nutella|avela|pasta de amendoim|doce|sobremesa|calda|caramelo|sorvete|gelatina)/i, pricePerKg: 24.9, unit: 'g' },
+    { key: 'bebida', re: /(agua|água|suco|refrigerante|cerveja|vinho|rum|conhaque|vodka|cachaca|cachaça|licor|whisky|espumante|cha|chá|cafe|café|leite de coco|leite de amendoas|bebida)/i, pricePerKg: 14.9, unit: 'ml' },
+    { key: 'generico', re: /.*/i, pricePerKg: 15.9, unit: 'g' }
+  ];
+
+  let cat = categories[categories.length - 1];
+  for (const c of categories) {
+    if (c.re.test(norm) || c.re.test(raw)) { cat = c; break; }
+  }
+
+  const unit = cat.unit;
+  let packageAmount, packageLabel, price;
+
+  if (unit === 'ml') {
+    if (qty >= 1000) { packageAmount = 1000; packageLabel = 'garrafa de 1 L'; }
+    else if (qty >= 500) { packageAmount = 500; packageLabel = 'frasco de 500 ml'; }
+    else { packageAmount = 200; packageLabel = 'frasco de 200 ml'; }
+    price = Math.max(3.5, (cat.pricePerKg / 1000) * packageAmount);
+  } else if (unit === 'un') {
+    packageAmount = 1;
+    packageLabel = 'unidade';
+    price = Math.max(2.5, cat.pricePerKg / 20);
+  } else {
+    if (qty >= 1000) { packageAmount = 1000; packageLabel = 'pacote de 1 kg'; }
+    else if (qty >= 500) { packageAmount = 500; packageLabel = 'pacote de 500 g'; }
+    else if (qty >= 200) { packageAmount = 200; packageLabel = 'pacote de 200 g'; }
+    else { packageAmount = 100; packageLabel = 'pacote de 100 g'; }
+    price = Math.max(2.5, (cat.pricePerKg / 1000) * packageAmount);
+  }
+
+  price = Math.round(price * 100) / 100;
+
+  return {
+    packageAmount,
+    packageLabel,
+    price,
+    estimated: true,
+    editable: true,
+    category: cat.key
+  };
 }
 
 /* ---------- Cálculo de custo ---------- */
@@ -547,7 +807,8 @@ if (typeof module !== 'undefined' && module.exports) {
     formatMoney,
     formatAmount,
     escapeHtml,
-    normalizeText
+    normalizeText,
+    fallbackPriceEstimate
   };
 }
 
@@ -654,16 +915,19 @@ if (typeof document !== 'undefined') {
       }
       if (!entry) {
         const priceKey = normalizeText(parsed.name);
+        const fb = fallbackPriceEstimate(parsed.name, baseQuantity);
+        const fbBase = baseQuantity.base === 'un' ? 'un' : fb.unit;
         entry = {
           name: parsed.name,
           raw: line,
           amount: baseQuantity.amount,
-          base: baseQuantity.base,
-          packageAmount: baseQuantity.amount,
-          packageLabel: 'embalagem informada por você',
-          packagePrice: prices[priceKey] ?? 0,
+          base: fbBase,
+          packageAmount: fbBase === 'un' ? Math.max(1, baseQuantity.amount) : fb.packageAmount,
+          packageLabel: fb.packageLabel + ' (estimativa genérica)',
+          packagePrice: prices[priceKey] ?? Math.round(fb.price * (UF_FACTOR[uf] || 1) * 100) / 100,
           priceKey: priceKey,
-          known: false
+          known: false,
+          estimated: true
         };
       }
       // agrupa por chave canônica + base
@@ -844,7 +1108,7 @@ if (typeof document !== 'undefined') {
       const strong = document.createElement('strong');
       strong.textContent = item.name;
       const small = document.createElement('small');
-      small.textContent = item.known ? item.raw : `${item.raw} — preço não encontrado, informe o valor`;
+      small.textContent = item.known ? item.raw : `${item.raw} — preço estimado genérico, ajuste se quiser`;
       tdName.appendChild(strong);
       tdName.appendChild(small);
 
