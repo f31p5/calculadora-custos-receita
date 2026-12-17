@@ -995,3 +995,34 @@ tbody td small{ display: block; margin-top: 3px; font-weight: 400; color: var(--
   .sheet.just-unlocked,#results.just-unlocked{animation:none!important}
 }
 @media print{.source-seals,.cook-loader,.lock-seal{display:none!important}}
+
+/* Patch: barra rolando de logos + balao Sebrae */
+.logo-marquee{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.marquee-track{display:flex;width:max-content;animation:marquee-roll 34s linear infinite}
+.logo-marquee:hover .marquee-track,.logo-marquee:focus-within .marquee-track{animation-play-state:paused}
+.marquee-group{display:flex;gap:12px;padding-right:12px}
+.marquee-group .seal{flex:0 0 auto;min-width:190px}
+@keyframes marquee-roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.seal-panelinha .seal-logo{color:#c0392b}
+.seal-nestle .seal-logo{color:#7a4a21;font-size:clamp(18px,3vw,23px)}
+.seal-cookpad .seal-logo{color:#e67e22;font-family:var(--font-body);font-weight:800;letter-spacing:-.03em}
+.seal-ajinomoto .seal-logo{color:#b03a2e;font-size:clamp(17px,2.8vw,22px)}
+.sebrae-balloon{position:fixed;right:18px;bottom:18px;z-index:40;max-width:min(280px,calc(100vw - 36px));background:var(--terracotta);color:var(--paper-hi);border:1.5px solid var(--ink);border-radius:18px 18px 18px 4px;box-shadow:var(--shadow-ink);animation:balloon-in .7s cubic-bezier(.22,.9,.3,1) .8s both}
+.sebrae-balloon a{display:flex;flex-direction:column;gap:1px;padding:14px 38px 14px 18px;color:inherit;text-decoration:none}
+.sebrae-balloon strong{font-family:var(--font-display);font-size:21px;line-height:1.1}
+.sebrae-kicker{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mustard)}
+.sebrae-note{font-size:13px;font-style:italic;opacity:.92}
+#sebrae-close{position:absolute;top:6px;right:8px;width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--paper-hi);font-size:20px;line-height:1;cursor:pointer}
+#sebrae-close:hover{background:rgba(0,0,0,.18)}
+@keyframes balloon-in{from{opacity:0;transform:translateY(24px) rotate(2deg)}to{opacity:1;transform:translateY(0) rotate(-1deg)}}
+@media (max-width:560px){
+  .marquee-group .seal{min-width:164px}
+  .sebrae-balloon{right:12px;bottom:12px;max-width:230px}
+  .sebrae-balloon strong{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  .marquee-track{animation:none!important;flex-wrap:wrap;width:auto}
+  .marquee-group[aria-hidden="true"]{display:none}
+  .sebrae-balloon{animation:none!important}
+}
+@media print{.sebrae-balloon{display:none!important}}
