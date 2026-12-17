@@ -131,6 +131,7 @@ function parseIngredientLine(linha) {
     { re: /^(colher(?:es)?\s*(?:de\s+|\(\s*)sopa\s*\)?\s*(?:rasas?|cheias?|bem\s+cheias?)?)/i, unit: 'colher_sopa' },
     { re: /^(colher(?:es)?\s*(?:de\s+|\(\s*)ch[aá]\s*\)?\s*(?:rasas?|cheias?|bem\s+cheias?)?)/i, unit: 'colher_cha' },
     { re: /^(colher(?:es)?\s*(?:de\s+|\(\s*)sobremesa\s*\)?\s*(?:rasas?|cheias?|bem\s+cheias?)?)/i, unit: 'colher_sobremesa' },
+    { re: /^(colher(?:es)?)(?=\s+de\s)/i, unit: 'colher_sopa' },
     { re: /^(copos?)\b/i, unit: 'copo' },
     { re: /^(unidades?|un)\b\.?/i, unit: 'unidade' },
     { re: /^(pitadas?)\b/i, unit: 'pitada' },
@@ -306,6 +307,9 @@ const INGREDIENT_DB = [
   { keys: ['batata-doce', 'batata doce'], label: 'Batata-doce', packageAmount: 1000, base: 'g', packageLabel: '1 kg', price: 6.99 },
   { keys: ['batata'], label: 'Batata', packageAmount: 1000, base: 'g', packageLabel: '1 kg', price: 6.49 },
   { keys: ['salsinha'], label: 'Salsinha', packageAmount: 80, base: 'g', packageLabel: 'maço de 80 g', price: 3.99 },
+  { keys: ['bolacha maisena', 'biscoito maisena', 'bolacha maizena', 'biscoito maizena'], label: 'Bolacha maisena', packageAmount: 400, base: 'g', packageLabel: 'pacote de 400 g', price: 6.49 },
+  { keys: ['gema'], label: 'Gema de ovo', packageAmount: 12, base: 'un', packageLabel: 'dúzia de ovos', price: 11.75 },
+  { keys: ['clara'], label: 'Clara de ovo', packageAmount: 12, base: 'un', packageLabel: 'dúzia de ovos', price: 11.75 },
   { keys: ['cheiro-verde', 'cheiro verde'], label: 'Cheiro-verde', packageAmount: 80, base: 'g', packageLabel: 'maço de 80 g', price: 3.99 },
   { keys: ['louro'], label: 'Louro', packageAmount: 10, base: 'g', packageLabel: 'pacote de 10 g', price: 4.49 },
   { keys: ['alecrim'], label: 'Alecrim', packageAmount: 30, base: 'g', packageLabel: 'pacote de 30 g', price: 4.99 },
@@ -673,6 +677,48 @@ if (typeof document !== 'undefined') {
     return null;
   }
 
+  function extractRecipeFromHtml(html) {
+    const fromJsonLd = extractJsonLdRecipe(html);
+    if (fromJsonLd) return fromJsonLd;
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const nodes = doc.querySelectorAll('[itemprop="recipeIngredient"], .recipe-ingredients li, .ingredients li, [class*="ingredient"] li');
+    const lines = [...nodes].map((n) => n.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const unique = [...new Set(lines)].filter((line) => /\d|uma?\b|meia?\b/i.test(line));
+    if (unique.length >= 2) {
+      const title = (doc.querySelector('h1') || {}).textContent || 'Receita';
+      return [title.trim()].concat(unique).join('\n');
+    }
+    return null;
+  }
+
+  function extractRecipeFromMarkdown(text) {
+    const lines = text.split('\n').map((l) => l.replace(/!\[[^\]]*\]\([^)]*\)/g, '').trim());
+    const start = lines.findIndex((l) => /^#{1,3}\s*ingredientes/i.test(l));
+    if (start === -1) return null;
+    const collected = [];
+    for (let i = start + 1; i < lines.length; i++) {
+      const line = lines[i];
+      if (/^#{1,3}\s/.test(line) && !/^#{3}\s/.test(line)) break;
+      if (/modo de preparo|utens[ií]lios/i.test(line)) break;
+      const clean = line.replace(/^[-*•]\s*/, '').trim();
+      if (clean && !/^#{3}/.test(clean)) collected.push(clean);
+    }
+    const ingredients = collected.filter((line) => /^(\d|uma?\b|meia?\b|tr[eê]s\b|duas?\b)/i.test(line));
+    return ingredients.length >= 2 ? ingredients.join('\n') : null;
+  }
+
+  async function fetchText(url, timeoutMs) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetch(url, { signal: controller.signal });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return await response.text();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function extractFromLink() {
     const url = $('recipe-link').value.trim();
     const status = $('link-status');
@@ -680,23 +726,38 @@ if (typeof document !== 'undefined') {
       status.textContent = 'Cole o link da receita ou use o texto da receita abaixo.';
       return;
     }
-    status.textContent = 'Tentando ler a página da receita…';
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10000);
+    let parsed;
     try {
-      const response = await fetch(url, { signal: controller.signal });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const html = await response.text();
-      const recipe = extractJsonLdRecipe(html);
-      if (!recipe) throw new Error('sem dados estruturados');
-      $('recipe-text').value = recipe;
-      status.textContent = 'Receita extraída do link. Confira os ingredientes e calcule.';
-      analyzeRecipe({ scroll: true });
+      parsed = new URL(url);
+      if (!/^https?:$/.test(parsed.protocol)) throw new Error('protocolo');
     } catch {
-      status.textContent = 'Não consegui ler esse link direto do navegador, o que é comum por bloqueio do site. Cole o texto da receita abaixo que eu calculo do mesmo jeito.';
-    } finally {
-      clearTimeout(timer);
+      status.textContent = 'Esse link não parece válido. Confira o endereço ou cole o texto da receita abaixo.';
+      return;
     }
+    status.textContent = 'Tentando ler a página da receita…';
+    // Sites como TudoGostoso bloqueiam a leitura direta de outro domínio (CORS).
+    // Tentamos direto e depois por leitores públicos que devolvem a página com permissão de leitura.
+    const encoded = encodeURIComponent(parsed.href);
+    const attempts = [
+      { url: parsed.href, parse: extractRecipeFromHtml },
+      { url: `https://api.allorigins.win/raw?url=${encoded}`, parse: extractRecipeFromHtml },
+      { url: `https://api.codetabs.com/v1/proxy?quest=${encoded}`, parse: extractRecipeFromHtml },
+      { url: `https://corsproxy.io/?url=${encoded}`, parse: extractRecipeFromHtml },
+      { url: `https://r.jina.ai/${parsed.href}`, parse: extractRecipeFromMarkdown }
+    ];
+    for (const attempt of attempts) {
+      try {
+        const text = await fetchText(attempt.url, 12000);
+        const recipe = attempt.parse(text);
+        if (recipe) {
+          $('recipe-text').value = recipe;
+          status.textContent = 'Receita extraída do link. Confira os ingredientes e calcule.';
+          analyzeRecipe({ scroll: true });
+          return;
+        }
+      } catch { /* tenta a próxima rota */ }
+    }
+    status.textContent = 'Não consegui ler esse link, o site bloqueou a leitura automática. Cole o texto da receita abaixo que eu calculo do mesmo jeito.';
   }
 
   function numberValue(id) {
