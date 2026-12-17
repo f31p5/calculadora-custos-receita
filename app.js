@@ -749,7 +749,7 @@ if (typeof document !== 'undefined') {
 
 
   let chaptersUnlocked = false;
-  function showCookLoader() { const el = $('cook-loader'); if (el) el.hidden = false; }
+  function showCookLoader() { const el = $('cook-loader'); if (el) { el.hidden = false; setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60); } }
   function hideCookLoader() { const el = $('cook-loader'); if (el) el.hidden = true; }
   function unlockChapters(scrollToId) {
     const ch2 = $('chapter-two');
