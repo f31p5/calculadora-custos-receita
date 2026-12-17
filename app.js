@@ -1153,7 +1153,9 @@ if (typeof document !== 'undefined') {
       { url: `https://proxy.corsfix.com/?${parsed.href}`, parse: extractRecipeFromHtml },
       { url: `https://api.allorigins.win/get?url=${encoded}`, parse: (t) => { try { return extractRecipeFromHtml(JSON.parse(t).contents || ''); } catch { return null; } } },
       { url: `https://r.jina.ai/${encodeURI(parsed.href)}`, parse: extractRecipeFromMarkdown },
-      { url: `https://r.jina.ai/${encodeURI(parsed.href)}`, parse: extractRecipeFromHtml }
+      { url: `https://web.archive.org/web/2026/${parsed.href}`, parse: extractRecipeFromHtml },
+      { url: `https://api.allorigins.win/raw?url=${encodeURIComponent('https://web.archive.org/web/2026/' + parsed.href)}`, parse: extractRecipeFromHtml },
+      { url: `https://r.jina.ai/${encodeURI('https://web.archive.org/web/2026/' + parsed.href)}`, parse: extractRecipeFromMarkdown }
     ];
     for (const attempt of attempts) {
       try {
