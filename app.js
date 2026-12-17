@@ -111,6 +111,9 @@ function parseQuantity(texto) {
 function parseIngredientLine(linha) {
   const raw = typeof linha === 'string' ? linha : '';
   let s = raw.trim();
+  const uniFrac = { '¼': '.25', '½': '.5', '¾': '.75', '⅓': '.333', '⅔': '.667', '⅛': '.125' };
+  s = s.replace(/^(\d+)\s*([¼½¾⅓⅔⅛])/, (m, a, f) => a + uniFrac[f]);
+  s = s.replace(/^([¼½¾⅓⅔⅛])/, (m, f) => '0' + uniFrac[f]);
   s = s.replace(/^\s*(?:[-*•·–—]|\d+[.)])\s+/, '');
 
   if (/\ba gosto\b/i.test(s) && !parseQuantity(s)) {
@@ -563,6 +566,7 @@ function normalizeText(text) {
     .toLowerCase()
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
+    .replace(/[®™]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -1162,8 +1166,12 @@ if (typeof document !== 'undefined') {
       { url: `https://r.jina.ai/${encodeURI(parsed.href)}`, parse: extractRecipeFromMarkdown },
       { url: `https://web.archive.org/web/2026/${parsed.href}`, parse: extractRecipeFromHtml },
       { url: `https://api.allorigins.win/raw?url=${encodeURIComponent('https://web.archive.org/web/2026/' + parsed.href)}`, parse: extractRecipeFromHtml },
-      { url: `https://r.jina.ai/${encodeURI('https://web.archive.org/web/2026/' + parsed.href)}`, parse: extractRecipeFromMarkdown }
+      { url: `https://r.jina.ai/${encodeURI('https://web.archive.org/web/2026/' + parsed.href)}`, parse: extractRecipeFromMarkdown },
+      { url: `https://api.allorigins.win/raw?url=${encodeURIComponent(parsed.href.replace(/\/?$/, '/amp/'))}`, parse: extractRecipeFromHtml },
+      { url: `https://r.jina.ai/${encodeURI(parsed.href.replace(/\/?$/, '/amp/'))}`, parse: extractRecipeFromMarkdown }
     ];
+    let bestRecipe = null;
+    let bestCount = 0;
     for (const attempt of attempts) {
       try {
         const text = await fetchText(attempt.url, 12000);
@@ -1171,7 +1179,8 @@ if (typeof document !== 'undefined') {
         if (recipe) {
           $('recipe-text').value = recipe;
           analyzeRecipe({ scroll: false });
-          if (currentItems.length > 0) {
+          if (currentItems.length > bestCount) { bestCount = currentItems.length; bestRecipe = recipe; }
+          if (currentItems.length >= 3) {
             hideCookLoader();
             extracting = false;
             $('extract-link').disabled = false;
@@ -1181,6 +1190,16 @@ if (typeof document !== 'undefined') {
           }
         }
       } catch { /* tenta a próxima rota */ }
+    }
+    if (bestRecipe && bestCount > 0) {
+      $('recipe-text').value = bestRecipe;
+      analyzeRecipe({ scroll: false });
+      hideCookLoader();
+      extracting = false;
+      $('extract-link').disabled = false;
+      status.textContent = 'Receita extraída do link. Capítulo dois desbloqueado: ajuste tempo, equipamentos e margem.';
+      unlockChapters('chapter-two');
+      return;
     }
     hideCookLoader();
     extracting = false;
