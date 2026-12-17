@@ -547,6 +547,11 @@ const INGREDIENT_DB = [
 { keys: ['marshmallow'], label: 'Marshmallow', packageAmount: 100, base: 'g', packageLabel: 'pacote de 100 g', price: 8.90 },
 { keys: ['confete'], label: 'Confeitos coloridos', packageAmount: 100, base: 'g', packageLabel: 'pacote de 100 g', price: 5.90 },
 { keys: ['granulado colorido'], label: 'Granulado colorido', packageAmount: 150, base: 'g', packageLabel: 'pacote de 150 g', price: 5.90 },
+  { keys: ['leite moca', 'leite moça'], label: 'Leite condensado', packageAmount: 395, base: 'g', packageLabel: 'lata de 395 g', price: 6.99 },
+  { keys: ['nescau', 'toddy'], label: 'Chocolate em pó', packageAmount: 400, base: 'g', packageLabel: 'lata de 400 g', price: 9.99 },
+  { keys: ['mucarela', 'muçarela'], label: 'Queijo mussarela', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 24.95 },
+  { keys: ['sazon', 'sazón'], label: 'Tempero Sazón', packageAmount: 60, base: 'g', packageLabel: 'caixa com 12 sachês', price: 7.99 },
+  { keys: ['azeitona'], label: 'Azeitona', packageAmount: 200, base: 'g', packageLabel: 'vidro de 200 g', price: 8.99 },
   { keys: ['chocolate'], label: 'Chocolate', packageAmount: 200, base: 'g', packageLabel: 'barra de 200 g', price: 11.99 },
   { keys: ['carne'], label: 'Carne bovina', packageAmount: 1000, base: 'g', packageLabel: '1 kg', price: 42.9 },
   { keys: ['pimenta'], label: 'Pimenta', packageAmount: 50, base: 'g', packageLabel: 'pacote de 50 g', price: 6.99 },
@@ -1036,9 +1041,15 @@ if (typeof document !== 'undefined') {
     const fromJsonLd = extractJsonLdRecipe(html);
     if (fromJsonLd) return fromJsonLd;
     const doc = new DOMParser().parseFromString(html, 'text/html');
-    const nodes = doc.querySelectorAll('[itemprop="recipeIngredient"], .recipe-ingredients li, .ingredients li, [class*="ingredient"] li');
+    const nodes = doc.querySelectorAll('[itemprop="recipeIngredient"], .recipe-ingredients li, .ingredients li, [class*="ingredient"] li, [class*="ingrediente"] li, [id*="ingrediente"] li, [class*="Ingrediente"] li');
     const lines = [...nodes].map((n) => n.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
-    const unique = [...new Set(lines)].filter((line) => /\d|uma?\b|meia?\b/i.test(line));
+    let unique = [...new Set(lines)].filter((line) => /\d|uma?\b|meia?\b/i.test(line));
+    if (unique.length < 2) {
+      const allLis = [...doc.querySelectorAll('li')].map((n) => n.textContent.replace(/\s+/g, ' ').trim());
+      unique = [...new Set(allLis)].filter((line) =>
+        line.length < 120 && /^(\d|uma?\b|meia?\b|tr[eê]s\b|duas?\b)/i.test(line) &&
+        /(x[ií]cara|colher|grama|\bg\b|kg|ml|litro|lata|pacote|caixa|unidade|pitada|dente|fatia|folha)/i.test(line));
+    }
     if (unique.length >= 2) {
       const title = (doc.querySelector('h1') || {}).textContent || 'Receita';
       return [title.trim()].concat(unique).join('\n');
@@ -1136,7 +1147,13 @@ if (typeof document !== 'undefined') {
       { url: `https://api.allorigins.win/raw?url=${encoded}`, parse: extractRecipeFromHtml },
       { url: `https://api.codetabs.com/v1/proxy?quest=${encoded}`, parse: extractRecipeFromHtml },
       { url: `https://corsproxy.io/?url=${encoded}`, parse: extractRecipeFromHtml },
-      { url: `https://r.jina.ai/${encodeURI(parsed.href)}`, parse: extractRecipeFromMarkdown }
+      { url: `https://proxy.cors.sh/${parsed.href}`, parse: extractRecipeFromHtml },
+      { url: `https://api.cors.lol/?url=${encoded}`, parse: extractRecipeFromHtml },
+      { url: `https://cors.eu.org/${parsed.href}`, parse: extractRecipeFromHtml },
+      { url: `https://proxy.corsfix.com/?${parsed.href}`, parse: extractRecipeFromHtml },
+      { url: `https://api.allorigins.win/get?url=${encoded}`, parse: (t) => { try { return extractRecipeFromHtml(JSON.parse(t).contents || ''); } catch { return null; } } },
+      { url: `https://r.jina.ai/${encodeURI(parsed.href)}`, parse: extractRecipeFromMarkdown },
+      { url: `https://r.jina.ai/${encodeURI(parsed.href)}`, parse: extractRecipeFromHtml }
     ];
     for (const attempt of attempts) {
       try {
