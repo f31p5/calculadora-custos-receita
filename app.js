@@ -747,6 +747,36 @@ if (typeof document !== 'undefined') {
     }
   }
 
+
+  let chaptersUnlocked = false;
+  function showCookLoader() { const el = $('cook-loader'); if (el) el.hidden = false; }
+  function hideCookLoader() { const el = $('cook-loader'); if (el) el.hidden = true; }
+  function unlockChapters(scrollToId) {
+    const ch2 = $('chapter-two');
+    const results = $('results');
+    if (!chaptersUnlocked) {
+      chaptersUnlocked = true;
+      if (ch2) {
+        ch2.classList.remove('is-locked');
+        ch2.classList.add('just-unlocked');
+        ch2.removeAttribute('inert');
+        ch2.removeAttribute('aria-disabled');
+      }
+      if (results && !results.hidden) results.classList.add('just-unlocked');
+    }
+    if (scrollToId) {
+      const target = $(scrollToId);
+      if (target) setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 180);
+    }
+  }
+  async function calculateWithLoader() {
+    showCookLoader();
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    hideCookLoader();
+    analyzeRecipe({ scroll: false });
+    if (!$('results').hidden) unlockChapters('results');
+  }
+
   async function extractFromLink() {
     const url = $('recipe-link').value.trim();
     const status = $('link-status');
@@ -763,6 +793,7 @@ if (typeof document !== 'undefined') {
       return;
     }
     status.textContent = 'Tentando ler a página da receita…';
+    showCookLoader();
     // Sites como TudoGostoso bloqueiam a leitura direta de outro domínio (CORS).
     // Tentamos direto e depois por leitores públicos que devolvem a página com permissão de leitura.
     const encoded = encodeURIComponent(parsed.href);
@@ -779,12 +810,15 @@ if (typeof document !== 'undefined') {
         const recipe = attempt.parse(text);
         if (recipe) {
           $('recipe-text').value = recipe;
-          status.textContent = 'Receita extraída do link. Confira os ingredientes e calcule.';
-          analyzeRecipe({ scroll: true });
+          hideCookLoader();
+          analyzeRecipe({ scroll: false });
+          status.textContent = 'Receita extraída do link. Capítulo dois desbloqueado: ajuste tempo, equipamentos e margem.';
+          unlockChapters('chapter-two');
           return;
         }
       } catch { /* tenta a próxima rota */ }
     }
+    hideCookLoader();
     status.textContent = 'Não consegui ler esse link, o site bloqueou a leitura automática. Cole o texto da receita abaixo que eu calculo do mesmo jeito.';
   }
 
@@ -927,12 +961,10 @@ if (typeof document !== 'undefined') {
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    $('recipe-text').value = SAMPLE_RECIPE;
     $('extract-link').addEventListener('click', extractFromLink);
-    $('analyze').addEventListener('click', () => analyzeRecipe({ scroll: true }));
+    $('analyze').addEventListener('click', calculateWithLoader);
     $('sample').addEventListener('click', () => {
-      $('recipe-text').value = SAMPLE_RECIPE;
-      analyzeRecipe({ scroll: true });
+        analyzeRecipe({ scroll: true });
     });
     $('print').addEventListener('click', () => window.print());
     const recalc = debounce(calculateAndRender, 150);
@@ -968,6 +1000,5 @@ if (typeof document !== 'undefined') {
       ufEl.addEventListener('change', onUfChange);
       if ($('city')) $('city').addEventListener('input', () => calculateAndRender());
     }
-    analyzeRecipe({ scroll: false });
   });
 }
