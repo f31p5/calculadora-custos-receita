@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500;1,9..144,600&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 
@@ -89,9 +89,41 @@
         </span>
       </label>
       <p id="link-status" class="status" role="status"></p>
+      <div class="source-seals" aria-label="Exemplos de onde pegar receitas">
+        <p class="source-seals-lead">Pegue receitas em</p>
+        <div class="source-seals-row">
+          <a class="seal seal-tudogostoso" href="https://www.tudogostoso.com.br" target="_blank" rel="noopener">
+            <span class="seal-logo">Tudo<span>Gostoso</span></span>
+            <span class="seal-note">abra, copie o link e cole acima</span>
+          </a>
+          <a class="seal seal-receiteria" href="https://www.receiteria.com.br" target="_blank" rel="noopener">
+            <span class="seal-logo">Receiteria</span>
+            <span class="seal-note">abra, copie o link e cole acima</span>
+          </a>
+        </div>
+      </div>
+      <div id="cook-loader" class="cook-loader" hidden role="status" aria-live="polite">
+        <svg class="cook-pan" viewBox="0 0 140 110" aria-hidden="true" focusable="false">
+          <path class="steam steam-a" d="M52 36c-5-7 5-11 0-19"/>
+          <path class="steam steam-b" d="M70 32c-5-7 5-11 0-19"/>
+          <path class="steam steam-c" d="M88 36c-5-7 5-11 0-19"/>
+          <g class="spoon">
+            <path class="spoon-stem" d="M70 52L92 16"/>
+            <ellipse class="spoon-bowl" cx="68" cy="54" rx="8" ry="4.5"/>
+          </g>
+          <path class="pan-body" d="M24 52h92v16a30 20 0 0 1-30 20H54a30 20 0 0 1-30-20z"/>
+          <ellipse class="pan-rim" cx="70" cy="52" rx="46" ry="8"/>
+          <path class="pan-handle" d="M24 58L8 52M116 58l16-6"/>
+          <circle class="bubble bubble-a" cx="50" cy="52" r="2.6"/>
+          <circle class="bubble bubble-b" cx="82" cy="54" r="2"/>
+          <circle class="bubble bubble-c" cx="66" cy="49" r="1.6"/>
+          <path class="flame" d="M48 98q6-8 12 0q6-10 12 0q6-8 12 0"/>
+        </svg>
+        <p class="cook-loader-text">Mexendo a receita<span class="cook-dots">...</span></p>
+      </div>
 
       <label class="field">Ou cole o texto da receita, um ingrediente por linha
-        <textarea id="recipe-text" rows="11"></textarea>
+        <textarea id="recipe-text" rows="11" placeholder="Ex.:&#10;2 xícaras de farinha de trigo&#10;1 xícara de açúcar&#10;3 ovos"></textarea>
       </label>
 
       <div class="actions">
@@ -100,7 +132,8 @@
       </div>
     </section>
 
-    <section class="sheet" aria-labelledby="ajustes">
+    <section id="chapter-two" class="sheet is-locked" aria-labelledby="ajustes" aria-disabled="true" inert>
+      <span class="lock-seal">complete o capítulo um para desbloquear</span>
       <header class="sheet-head">
         <div class="sheet-number" aria-hidden="true">02</div>
         <div class="sheet-title">
@@ -228,6 +261,6 @@
     <p class="foot-credit">Projeto de Extensão 1 de <strong>Felippe Lima</strong>, faculdade Descomplica. Preços são estimativas editáveis, não preços ao vivo de supermercado.</p>
   </footer>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
