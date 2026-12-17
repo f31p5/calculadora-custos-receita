@@ -60,7 +60,7 @@
         <div class="sheet-number" aria-hidden="true">01</div>
         <div class="sheet-title">
           <p class="kicker">Capítulo um</p>
-          <h2 id="entrada">Sua cidade <em>e sua receita</em></h2>
+          <h2 id="entrada" tabindex="-1">Sua cidade <em>e sua receita</em></h2>
         </div>
         <hr class="rule" aria-hidden="true">
       </header>
@@ -163,7 +163,7 @@
       <p class="hint">Potências médias estimadas: forno elétrico 2,0 kW, batedeira 0,35 kW, micro-ondas 1,2 kW, liquidificador 0,5 kW, air fryer 1,5 kW e fogão a gás 0,25 kg/h. Ajuste os tempos para a sua receita.</p>
     </section>
 
-    <section id="results" class="sheet receipt" aria-labelledby="resultado" hidden>
+    <section id="results" class="sheet receipt" aria-labelledby="resultado" aria-live="polite" hidden>
       <header class="sheet-head">
         <div class="sheet-number" aria-hidden="true">03</div>
         <div class="sheet-title">
@@ -197,13 +197,13 @@
         <table>
           <thead>
             <tr>
-              <th>Ingrediente</th>
-              <th>Receita usa</th>
-              <th>Comprar</th>
-              <th>Preço da embalagem (R$)</th>
-              <th>Investimento</th>
-              <th>Sobra</th>
-              <th>Custo consumido</th>
+              <th scope="col">Ingrediente</th>
+              <th scope="col">Receita usa</th>
+              <th scope="col">Comprar</th>
+              <th scope="col">Preço da embalagem (R$)</th>
+              <th scope="col">Investimento</th>
+              <th scope="col">Sobra</th>
+              <th scope="col">Custo consumido</th>
             </tr>
           </thead>
           <tbody id="items-body"></tbody>
@@ -228,6 +228,6 @@
     <p class="foot-credit">Projeto de Extensão 1 de <strong>Felippe Lima</strong>, faculdade Descomplica. Preços são estimativas editáveis, não preços ao vivo de supermercado.</p>
   </footer>
 
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
