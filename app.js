@@ -967,6 +967,8 @@ if (typeof document !== 'undefined') {
         analyzeRecipe({ scroll: true });
     });
     $('print').addEventListener('click', () => window.print());
+    const sebraeClose = $('sebrae-close');
+    if (sebraeClose) sebraeClose.addEventListener('click', () => { $('sebrae-balloon').hidden = true; });
     const recalc = debounce(calculateAndRender, 150);
     for (const id of ['labor-minutes', 'labor-rate', 'energy-tariff', 'gas-bottle-price', 'packaging-cost', 'other-cost', 'margin', 'yield-units']) {
       const el = $(id);
