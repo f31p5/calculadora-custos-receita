@@ -550,7 +550,7 @@ const INGREDIENT_DB = [
   { keys: ['leite moca', 'leite moça'], label: 'Leite condensado', packageAmount: 395, base: 'g', packageLabel: 'lata de 395 g', price: 6.99 },
   { keys: ['nescau', 'toddy'], label: 'Chocolate em pó', packageAmount: 400, base: 'g', packageLabel: 'lata de 400 g', price: 9.99 },
   { keys: ['mucarela', 'muçarela'], label: 'Queijo mussarela', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 24.95 },
-  { keys: ['sazon', 'sazón'], label: 'Tempero Sazón', packageAmount: 60, base: 'g', packageLabel: 'caixa com 12 sachês', price: 7.99 },
+  { keys: ['tempero sazon', 'sazon', 'sazón'], label: 'Tempero Sazón', packageAmount: 60, base: 'g', packageLabel: 'caixa com 12 sachês', price: 7.99 },
   { keys: ['azeitona'], label: 'Azeitona', packageAmount: 200, base: 'g', packageLabel: 'vidro de 200 g', price: 8.99 },
   { keys: ['chocolate'], label: 'Chocolate', packageAmount: 200, base: 'g', packageLabel: 'barra de 200 g', price: 11.99 },
   { keys: ['carne'], label: 'Carne bovina', packageAmount: 1000, base: 'g', packageLabel: '1 kg', price: 42.9 },
@@ -815,6 +815,9 @@ function resolveKnownPackage(known, baseQuantity, parsed) {
   }
   // Embalagem pedida por lata/pacote/caixa de item vendido em g/ml:
   // 1 lata de leite condensado = 395 g, 1 pacote de bolacha = 400 g etc.
+  if (baseQuantity.base === 'un' && parsed && parsed.unit === 'fatia' && known.base === 'g') {
+    return { base: 'g', packageAmount: known.packageAmount, packageLabel: known.packageLabel, convertUnToG: 20 };
+  }
   const packageUnits = ['lata', 'pacote', 'caixa'];
   if (baseQuantity.base === 'un' && parsed && packageUnits.includes(parsed.unit) &&
       (known.base === 'g' || known.base === 'ml')) {
@@ -948,7 +951,11 @@ if (typeof document !== 'undefined') {
     const { lines, ignored } = recipeLines(text);
     for (const line of lines) {
       const parsed = parseIngredientLine(line);
-      if (parsed.quantity === null || !parsed.name) continue;
+      if (!parsed.name) continue;
+      if (parsed.quantity === null) {
+        if (!findIngredient(parsed.name)) continue;
+        parsed.quantity = 50; parsed.unit = 'g';
+      }
       const baseQuantity = toBaseQuantity(parsed.quantity, parsed.unit, parsed.name);
       if (!baseQuantity || baseQuantity.amount === null) continue;
 
