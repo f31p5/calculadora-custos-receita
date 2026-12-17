@@ -1172,6 +1172,7 @@ if (typeof document !== 'undefined') {
     ];
     let bestRecipe = null;
     let bestCount = 0;
+    const unionLines = new Set();
     for (const attempt of attempts) {
       try {
         const text = await fetchText(attempt.url, 12000);
@@ -1179,8 +1180,15 @@ if (typeof document !== 'undefined') {
         if (recipe) {
           $('recipe-text').value = recipe;
           analyzeRecipe({ scroll: false });
+          recipe.split(/\r?\n/).forEach((l) => { if (l.trim()) unionLines.add(l.trim()); });
           if (currentItems.length > bestCount) { bestCount = currentItems.length; bestRecipe = recipe; }
-          if (currentItems.length >= 3) {
+          if (unionLines.size > bestCount && currentItems.length > 0) {
+            const merged = [...unionLines].join('\n');
+            $('recipe-text').value = merged;
+            analyzeRecipe({ scroll: false });
+            if (currentItems.length > bestCount) { bestCount = currentItems.length; bestRecipe = merged; }
+          }
+          if (currentItems.length >= 4) {
             hideCookLoader();
             extracting = false;
             $('extract-link').disabled = false;
