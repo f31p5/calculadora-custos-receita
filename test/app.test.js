@@ -20,7 +20,7 @@ test('interpreta fração e colher de chá no singular', () => {
   assert.equal(parsed.quantity, 0.5);
   assert.equal(parsed.unit, 'colher_cha');
   assert.equal(parsed.name, 'sal');
-  assert.deepEqual(toBaseQuantity(parsed.quantity, parsed.unit, parsed.name), { amount: 2.5, base: 'ml' });
+  assert.deepEqual(toBaseQuantity(parsed.quantity, parsed.unit, parsed.name), { amount: 2.84375, base: 'g' });
 });
 
 test('interpreta ovos como unidades e lata como unidade', () => {
@@ -60,4 +60,38 @@ test('calcula compra, sobra, custos e margem líquida de 30%', () => {
   assert.ok(Math.abs(result.salePrice - 21) < 1e-9);
   assert.ok(Math.abs(result.profit / result.salePrice - 0.3) < 1e-9);
   assert.ok(Math.abs(result.pricePerUnit - 2.1) < 1e-9);
+});
+
+test('interpreta colher (sopa), colher (chá) e 1 e 1/2', () => {
+  const sopa = parseIngredientLine('2 colheres (sopa) de chocolate em pó 50%');
+  assert.equal(sopa.unit, 'colher_sopa');
+  assert.equal(sopa.name, 'chocolate em pó 50%');
+  assert.deepEqual(toBaseQuantity(sopa.quantity, sopa.unit, sopa.name), { amount: 12.5, base: 'g' });
+
+  const cha = parseIngredientLine('1 colher (chá) de sal');
+  assert.equal(cha.unit, 'colher_cha');
+  assert.equal(cha.name, 'sal');
+
+  const misto = parseIngredientLine('1 e 1/2 xícara de açúcar mascavo');
+  assert.equal(misto.quantity, 1.5);
+  assert.equal(misto.unit, 'xicara');
+  assert.deepEqual(toBaseQuantity(misto.quantity, misto.unit, misto.name), { amount: 300, base: 'g' });
+});
+
+test('não confunde leite de coco, fermento biológico e queijo minas', () => {
+  assert.equal(findIngredient('leite de coco').label, 'Leite de coco');
+  assert.equal(findIngredient('fermento biológico seco (10 g)').label, 'Fermento biológico seco');
+  assert.equal(findIngredient('queijo minas curado ralado').label, 'Queijo minas');
+  assert.equal(findIngredient('polvilho azedo').label, 'Polvilho');
+  assert.equal(findIngredient('chocolate granulado').label, 'Chocolate granulado');
+});
+
+test('colher de manteiga e xícara de cacau viram gramas', () => {
+  const manteiga = parseIngredientLine('1 colher de sopa de manteiga');
+  const baseManteiga = toBaseQuantity(manteiga.quantity, manteiga.unit, manteiga.name);
+  assert.equal(baseManteiga.base, 'g');
+  assert.ok(Math.abs(baseManteiga.amount - 14.1875) < 1e-9);
+
+  const cacau = parseIngredientLine('meia xícara de cacau em pó');
+  assert.deepEqual(toBaseQuantity(cacau.quantity, cacau.unit, cacau.name), { amount: 50, base: 'g' });
 });
