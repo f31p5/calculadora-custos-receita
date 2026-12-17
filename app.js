@@ -178,12 +178,14 @@ function parseIngredientLine(linha) {
 
 /* Peso médio por unidade para hortifruti vendido em kg, mas pedido em unidade. */
 const UNIT_WEIGHTS_G = {
-  'cenoura': 120,
-  'cebola': 150,
-  'banana': 120,
-  'tomate': 150,
-  'batata': 150,
-  'limao': 60
+  'cenoura': 120, 'cebola': 150, 'banana': 120, 'tomate': 150,
+  'batata': 150, 'limao': 60, 'pimentao': 150, 'abobrinha': 200,
+  'berinjela': 250, 'maca': 150, 'abacaxi': 1200, 'laranja': 180,
+  'mamao': 800, 'manga': 300, 'pera': 150, 'alho': 50,
+  'beterraba': 150, 'chuchu': 300, 'pepino': 200, 'abobora': 1500,
+  'melancia': 5000, 'melao': 1500, 'goiaba': 120, 'kiwi': 80,
+  'pessego': 150, 'ameixa': 60, 'caqui': 150, 'maracuja': 100,
+  'tangerina': 130, 'mexerica': 130, 'limao siciliano': 100
 };
 
 function toBaseQuantity(quantity, unit, ingredientName) {
