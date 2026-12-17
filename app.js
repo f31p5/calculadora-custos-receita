@@ -27,6 +27,20 @@ function parseQuantity(texto) {
     return { value: unicodeFracs[m[1]], rest: s.slice(m[0].length).replace(/^\s+/, '') };
   }
 
+  // número misto com "e": "1 e 1/2" / "1 e meia"
+  m = s.match(/^(\d+)\s+e\s+(\d+)\s*\/\s*(\d+)/i);
+  if (m) {
+    const den = parseInt(m[3], 10);
+    if (den !== 0) {
+      const value = parseInt(m[1], 10) + parseInt(m[2], 10) / den;
+      return { value: value, rest: s.slice(m[0].length).replace(/^\s+/, '') };
+    }
+  }
+  m = s.match(/^(\d+)\s+e\s+(meio|meia)\b/i);
+  if (m) {
+    return { value: parseInt(m[1], 10) + 0.5, rest: s.slice(m[0].length).replace(/^\s+/, '') };
+  }
+
   // número misto com fração ascii: "1 1/2"
   m = s.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)/);
   if (m) {
@@ -95,9 +109,9 @@ function parseIngredientLine(linha) {
     { re: /^(ml|mililitros?)\b\.?/i, unit: 'ml' },
     { re: /^(l|litros?)\b\.?/i, unit: 'l' },
     { re: /^(x[ií]caras?)\s*(?:\([^)]*\))?/i, unit: 'xicara' },
-    { re: /^(colher(?:es)?\s+de\s+sopa)/i, unit: 'colher_sopa' },
-    { re: /^(colher(?:es)?\s+de\s+ch[aá])/i, unit: 'colher_cha' },
-    { re: /^(colher(?:es)?\s+de\s+sobremesa)/i, unit: 'colher_sobremesa' },
+    { re: /^(colher(?:es)?\s*(?:de\s+|\(\s*)sopa\s*\)?\s*(?:rasas?|cheias?|bem\s+cheias?)?)/i, unit: 'colher_sopa' },
+    { re: /^(colher(?:es)?\s*(?:de\s+|\(\s*)ch[aá]\s*\)?\s*(?:rasas?|cheias?|bem\s+cheias?)?)/i, unit: 'colher_cha' },
+    { re: /^(colher(?:es)?\s*(?:de\s+|\(\s*)sobremesa\s*\)?\s*(?:rasas?|cheias?|bem\s+cheias?)?)/i, unit: 'colher_sobremesa' },
     { re: /^(copos?)\b/i, unit: 'copo' },
     { re: /^(unidades?|un)\b\.?/i, unit: 'unidade' },
     { re: /^(pitadas?)\b/i, unit: 'pitada' },
@@ -154,7 +168,15 @@ function toBaseQuantity(quantity, unit, ingredientName) {
     { keys: ['arroz'], g: 185 },
     { keys: ['aveia'], g: 90 },
     { keys: ['chocolate em pó', 'chocolate em po', 'chocolate em p'], g: 100 },
-    { keys: ['leite em pó', 'leite em po', 'leite em p'], g: 120 }
+    { keys: ['leite em pó', 'leite em po', 'leite em p'], g: 120 },
+    { keys: ['cacau'], g: 100 },
+    { keys: ['manteiga', 'margarina'], g: 227 },
+    { keys: ['fermento'], g: 220 },
+    { keys: ['sal'], g: 273 },
+    { keys: ['canela'], g: 125 },
+    { keys: ['coco ralado'], g: 85 },
+    { keys: ['polvilho'], g: 150 },
+    { keys: ['chocolate granulado', 'granulado'], g: 160 }
   ];
 
   function dryFactor() {
@@ -209,6 +231,12 @@ const UF_FACTOR = {
 };
 /* packageAmount está na mesma base do consumo: g, ml ou un. */
 const INGREDIENT_DB = [
+  { keys: ['leite de coco'], label: 'Leite de coco', packageAmount: 200, base: 'ml', packageLabel: 'garrafa de 200 ml', price: 6.49 },
+  { keys: ['fermento biologico seco', 'fermento biológico seco', 'fermento biologico', 'fermento biológico'], label: 'Fermento biológico seco', packageAmount: 1, base: 'un', packageLabel: 'pacote de 10 g', price: 1.99 },
+  { keys: ['queijo minas'], label: 'Queijo minas', packageAmount: 500, base: 'g', packageLabel: 'peça de 500 g', price: 24.95 },
+  { keys: ['polvilho azedo', 'polvilho doce', 'polvilho'], label: 'Polvilho', packageAmount: 500, base: 'g', packageLabel: 'pacote de 500 g', price: 6.99 },
+  { keys: ['chocolate granulado', 'granulado'], label: 'Chocolate granulado', packageAmount: 150, base: 'g', packageLabel: 'pacote de 150 g', price: 7.99 },
+  { keys: ['pimenta-do-reino', 'pimenta do reino'], label: 'Pimenta-do-reino', packageAmount: 50, base: 'g', packageLabel: 'pacote de 50 g', price: 6.99 },
   { keys: ['farinha de trigo', 'farinha'], label: 'Farinha de trigo', packageAmount: 1000, base: 'g', packageLabel: 'pacote de 1 kg', price: 5.49 },
   { keys: ['acucar', 'açúcar'], label: 'Açúcar', packageAmount: 1000, base: 'g', packageLabel: 'pacote de 1 kg', price: 4.79 },
   { keys: ['arroz'], label: 'Arroz', packageAmount: 5000, base: 'g', packageLabel: 'pacote de 5 kg', price: 24.9 },
