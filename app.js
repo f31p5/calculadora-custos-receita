@@ -116,6 +116,7 @@ function parseIngredientLine(linha) {
   if (/\ba gosto\b/i.test(s) && !parseQuantity(s)) {
     return { raw: raw, quantity: 1, unit: 'pitada', name: s.replace(/\s*a gosto\s*$/i, '').trim() };
   }
+  s = s.replace(/^(\d+(?:[.,]\d+)?)\s*(?:-|a)\s*(\d+(?:[.,]\d+)?)(?=\s)/, (m,a,b) => String((parseFloat(a.replace(',','.'))+parseFloat(b.replace(',','.')))/2).replace('.',','));
   const qty = parseQuantity(s);
   let quantity = null;
   let rest = s;
@@ -546,7 +547,10 @@ const INGREDIENT_DB = [
 { keys: ['marshmallow'], label: 'Marshmallow', packageAmount: 100, base: 'g', packageLabel: 'pacote de 100 g', price: 8.90 },
 { keys: ['confete'], label: 'Confeitos coloridos', packageAmount: 100, base: 'g', packageLabel: 'pacote de 100 g', price: 5.90 },
 { keys: ['granulado colorido'], label: 'Granulado colorido', packageAmount: 150, base: 'g', packageLabel: 'pacote de 150 g', price: 5.90 },
-  { keys: ['agua', 'água'], label: 'Água', packageAmount: 1000, base: 'ml', packageLabel: '1 litro da rede', price: 0.01 }
+  { keys: ['chocolate'], label: 'Chocolate', packageAmount: 200, base: 'g', packageLabel: 'barra de 200 g', price: 11.99 },
+  { keys: ['carne'], label: 'Carne bovina', packageAmount: 1000, base: 'g', packageLabel: '1 kg', price: 42.9 },
+  { keys: ['pimenta'], label: 'Pimenta', packageAmount: 50, base: 'g', packageLabel: 'pacote de 50 g', price: 6.99 },
+  { keys: ['agua', 'água'], label: 'Água', packageAmount: 1000, base: 'ml', packageLabel: '1 litro da rede', price: 0.5 }
 ];
 
 function normalizeText(text) {
@@ -591,7 +595,10 @@ const TAXONOMY = [
         if (!key || seen.has(key) || existing.has(key)) continue;
         seen.add(key);
         const variation = 0.85 + (hashCode(key) % 31) / 100;
-        const price = Math.max(1.99, Math.round(tax.pricePerKg * variation * tax.packageAmount / 1000 * 100) / 100);
+        let pricePerKg = tax.pricePerKg;
+        const caps = [[/^leite(?! condensado| em po)/,7],[/creme de leite/,22],[/^sal\b/,4],[/^acucar/,6],[/^farinha/,10],[/^arroz/,8],[/^feijao/,10],[/^oleo/,12],[/mussarela|queijo prato/,55],[/^manteiga/,60]];
+        for (const [re,cap] of caps) if (re.test(key)) pricePerKg = Math.min(pricePerKg, cap);
+        const price = Math.max(0.99, Math.round(pricePerKg * variation * tax.packageAmount / 1000 * 100) / 100);
         INGREDIENT_DB.push({
           keys: [key],
           label: full.charAt(0).toUpperCase() + full.slice(1),
@@ -996,20 +1003,26 @@ if (typeof document !== 'undefined') {
   function extractJsonLdRecipe(html) {
     const doc = new DOMParser().parseFromString(html, 'text/html');
     const scripts = doc.querySelectorAll('script[type="application/ld+json"]');
+    function collect(node, out) {
+      if (!node || typeof node !== 'object') return out;
+      if (Array.isArray(node)) { node.forEach((n) => collect(n, out)); return out; }
+      out.push(node);
+      for (const k of ['@graph','mainEntity','itemListElement','hasPart']) {
+        if (node[k]) collect(node[k], out);
+      }
+      return out;
+    }
     for (const script of scripts) {
       try {
-        const data = JSON.parse(script.textContent);
-        if (data == null) continue;
-        const candidates = Array.isArray(data)
-          ? data
-          : [data].concat(Array.isArray(data['@graph']) ? data['@graph'] : []);
+        const candidates = collect(JSON.parse(script.textContent), []);
         for (const candidate of candidates) {
-          if (!candidate || typeof candidate !== 'object') continue;
-          const types = [].concat(candidate['@type'] || []);
+          const types = [].concat(candidate['@type'] || []).map((t) => String(t).split('/').pop());
           if (types.includes('Recipe') && candidate.recipeIngredient) {
             const ing = candidate.recipeIngredient;
             const list = Array.isArray(ing) ? ing : [ing];
-            const lines = [candidate.name || 'Receita'].concat(list.filter((x) => typeof x === 'string'));
+            const lines = [candidate.name || 'Receita'].concat(list.map((x) =>
+              typeof x === 'string' ? x : (x && (x.text || x.name)) || '').filter(Boolean));
+            if (lines.length < 2) continue;
             if (candidate.recipeYield) lines.push(`Rendimento: ${[].concat(candidate.recipeYield).join(', ')}`);
             return lines.join('\n');
           }
@@ -1035,14 +1048,14 @@ if (typeof document !== 'undefined') {
 
   function extractRecipeFromMarkdown(text) {
     const lines = text.split('\n').map((l) => l.replace(/!\[[^\]]*\]\([^)]*\)/g, '').trim());
-    const start = lines.findIndex((l) => /^#{1,3}\s*ingredientes/i.test(l));
+    const start = lines.findIndex((l) => /^#{0,3}\s*ingredientes\b/i.test(l));
     if (start === -1) return null;
     const collected = [];
     for (let i = start + 1; i < lines.length; i++) {
       const line = lines[i];
-      if (/^#{1,3}\s/.test(line) && !/^#{3}\s/.test(line)) break;
+      if (/^#{1,2}\s/.test(line) && !/ingredientes/i.test(line) && collected.length) break;
       if (/modo de preparo|utens[ií]lios/i.test(line)) break;
-      const clean = line.replace(/^[-*•]\s*/, '').trim();
+      const clean = line.replace(/^[-*•]\s*/, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').trim();
       if (clean && !/^#{3}/.test(clean)) collected.push(clean);
     }
     const ingredients = collected.filter((line) => /^(\d|uma?\b|meia?\b|tr[eê]s\b|duas?\b)/i.test(line));
@@ -1055,7 +1068,8 @@ if (typeof document !== 'undefined') {
     try {
       const response = await fetch(url, { signal: controller.signal });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return await response.text();
+      const text = await response.text();
+      return text.slice(0, 2000000);
     } finally {
       clearTimeout(timer);
     }
@@ -1091,7 +1105,9 @@ if (typeof document !== 'undefined') {
     if (!$('results').hidden) unlockChapters('results');
   }
 
+  let extracting = false;
   async function extractFromLink() {
+    if (extracting) return;
     const url = $('recipe-link').value.trim();
     const status = $('link-status');
     if (!url) {
@@ -1106,17 +1122,21 @@ if (typeof document !== 'undefined') {
       status.textContent = 'Esse link não parece válido. Confira o endereço ou cole o texto da receita abaixo.';
       return;
     }
+    extracting = true;
+    $('extract-link').disabled = true;
     status.textContent = 'Tentando ler a página da receita…';
     showCookLoader();
     // Sites como TudoGostoso bloqueiam a leitura direta de outro domínio (CORS).
     // Tentamos direto e depois por leitores públicos que devolvem a página com permissão de leitura.
+    for (const p of [...parsed.searchParams.keys()]) if (/^utm_|^fbclid|^gclid/.test(p)) parsed.searchParams.delete(p);
+    parsed.hash = '';
     const encoded = encodeURIComponent(parsed.href);
     const attempts = [
       { url: parsed.href, parse: extractRecipeFromHtml },
       { url: `https://api.allorigins.win/raw?url=${encoded}`, parse: extractRecipeFromHtml },
       { url: `https://api.codetabs.com/v1/proxy?quest=${encoded}`, parse: extractRecipeFromHtml },
       { url: `https://corsproxy.io/?url=${encoded}`, parse: extractRecipeFromHtml },
-      { url: `https://r.jina.ai/${parsed.href}`, parse: extractRecipeFromMarkdown }
+      { url: `https://r.jina.ai/${encodeURI(parsed.href)}`, parse: extractRecipeFromMarkdown }
     ];
     for (const attempt of attempts) {
       try {
@@ -1124,15 +1144,21 @@ if (typeof document !== 'undefined') {
         const recipe = attempt.parse(text);
         if (recipe) {
           $('recipe-text').value = recipe;
-          hideCookLoader();
           analyzeRecipe({ scroll: false });
-          status.textContent = 'Receita extraída do link. Capítulo dois desbloqueado: ajuste tempo, equipamentos e margem.';
-          unlockChapters('chapter-two');
-          return;
+          if (currentItems.length > 0) {
+            hideCookLoader();
+            extracting = false;
+            $('extract-link').disabled = false;
+            status.textContent = 'Receita extraída do link. Capítulo dois desbloqueado: ajuste tempo, equipamentos e margem.';
+            unlockChapters('chapter-two');
+            return;
+          }
         }
       } catch { /* tenta a próxima rota */ }
     }
     hideCookLoader();
+    extracting = false;
+    $('extract-link').disabled = false;
     status.textContent = 'Não consegui ler esse link, o site bloqueou a leitura automática. Cole o texto da receita abaixo que eu calculo do mesmo jeito.';
   }
 
@@ -1282,7 +1308,8 @@ if (typeof document !== 'undefined') {
     });
     $('print').addEventListener('click', () => window.print());
     const sebraeClose = $('sebrae-close');
-    if (sebraeClose) sebraeClose.addEventListener('click', () => { $('sebrae-balloon').hidden = true; });
+    if (sebraeClose) sebraeClose.addEventListener('click', () => { $('sebrae-balloon').hidden = true; try { sessionStorage.setItem('sebrae-fechado','1'); } catch {} });
+    try { if (sessionStorage.getItem('sebrae-fechado')) $('sebrae-balloon').hidden = true; } catch {}
     const recalc = debounce(calculateAndRender, 150);
     for (const id of ['labor-minutes', 'labor-rate', 'energy-tariff', 'gas-bottle-price', 'packaging-cost', 'other-cost', 'margin', 'yield-units']) {
       const el = $(id);
