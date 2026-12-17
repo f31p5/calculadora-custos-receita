@@ -943,3 +943,55 @@ tbody td small{ display: block; margin-top: 3px; font-weight: 400; color: var(--
   #results{ page-break-inside: auto; }
   .table-wrap{ overflow: visible; }
 }
+
+/* Patch: selos de fonte, panela mexendo e desbloqueio de capitulos */
+.source-seals{margin:14px 0 6px;padding:14px 16px;border:1px dashed var(--line);border-radius:var(--radius-m);background:rgba(217,164,65,.07)}
+.source-seals-lead{margin:0 0 10px;font-family:var(--font-display);font-style:italic;font-size:15px;color:var(--ink-soft)}
+.source-seals-row{display:flex;flex-wrap:wrap;gap:12px}
+.seal{flex:1 1 200px;display:flex;flex-direction:column;gap:2px;padding:12px 16px;border:1.5px solid var(--ink);border-radius:var(--radius-m);background:var(--paper-hi);text-decoration:none;color:var(--ink);box-shadow:var(--shadow-ink-sm);transition:transform .16s ease,box-shadow .16s ease}
+.seal:hover,.seal:focus-visible{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+.seal-logo{font-family:var(--font-display);font-weight:700;font-size:clamp(20px,3.4vw,26px);line-height:1.05;letter-spacing:-.01em}
+.seal-tudogostoso .seal-logo{color:var(--terracotta-d)}
+.seal-tudogostoso .seal-logo span{color:var(--mustard)}
+.seal-receiteria .seal-logo{color:var(--olive-d);font-style:italic}
+.seal-note{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-mute)}
+.cook-loader{display:flex;align-items:center;gap:16px;margin:16px 0 4px;padding:10px 16px;border:1px solid var(--line-soft);border-radius:var(--radius-m);background:var(--paper-hi)}
+.cook-loader[hidden]{display:none}
+.cook-pan{width:clamp(84px,16vw,124px);height:auto;flex:0 0 auto;overflow:visible}
+.cook-loader-text{margin:0;font-family:var(--font-display);font-style:italic;font-size:clamp(16px,2.6vw,20px);color:var(--ink-soft)}
+.cook-dots{display:inline-block;width:1.3em;overflow:hidden;vertical-align:bottom;animation:dots-cycle 1.2s steps(4,end) infinite}
+@keyframes dots-cycle{0%{width:0}100%{width:1.3em}}
+.pan-body,.pan-rim,.pan-handle,.spoon-stem,.spoon-bowl,.steam,.flame{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pan-body{fill:rgba(181,80,42,.10)}
+.pan-rim{stroke:var(--terracotta)}
+.spoon-bowl{fill:rgba(217,164,65,.35)}
+.steam{stroke:var(--olive);stroke-width:1.7;opacity:.8}
+.flame{stroke:var(--terracotta);stroke-width:2.2}
+.spoon{transform-origin:70px 54px;animation:spoon-stir 1.6s ease-in-out infinite}
+@keyframes spoon-stir{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(16deg)}}
+.steam-a{animation:steam-rise 2.2s ease-in-out infinite}
+.steam-b{animation:steam-rise 2.2s ease-in-out .35s infinite}
+.steam-c{animation:steam-rise 2.2s ease-in-out .7s infinite}
+@keyframes steam-rise{0%{opacity:0;transform:translateY(5px)}35%{opacity:.9}100%{opacity:0;transform:translateY(-7px)}}
+.bubble{fill:var(--terracotta);opacity:0}
+.bubble-a{animation:bubble-pop 1.7s ease-out infinite}
+.bubble-b{animation:bubble-pop 1.7s ease-out .45s infinite}
+.bubble-c{animation:bubble-pop 1.7s ease-out .9s infinite}
+@keyframes bubble-pop{0%{opacity:0;transform:translateY(0)}30%{opacity:.95}100%{opacity:0;transform:translateY(-7px)}}
+.sheet.is-locked{position:relative;opacity:.42;filter:grayscale(.45) saturate(.6);pointer-events:none;user-select:none}
+.lock-seal{display:none}
+.sheet.is-locked .lock-seal{display:inline-block;position:absolute;top:14px;right:14px;z-index:3;padding:6px 12px;border:1.5px solid var(--terracotta);border-radius:999px;background:var(--paper);color:var(--terracotta-d);font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;transform:rotate(2deg)}
+.sheet.just-unlocked{animation:chapter-reveal .85s cubic-bezier(.22,.9,.3,1) both}
+#results.just-unlocked{animation:chapter-reveal .85s cubic-bezier(.22,.9,.3,1) both}
+@keyframes chapter-reveal{0%{opacity:0;transform:translateY(-26px)}55%{opacity:1}100%{opacity:1;transform:translateY(0)}}
+@media (max-width:560px){
+  .seal{flex-basis:100%}
+  .cook-loader{flex-direction:column;align-items:center;text-align:center;gap:6px}
+  .sheet.is-locked .lock-seal{position:static;margin-bottom:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .spoon,.steam-a,.steam-b,.steam-c,.bubble-a,.bubble-b,.bubble-c,.cook-dots{animation:none!important}
+  .bubble{opacity:.7}
+  .sheet.just-unlocked,#results.just-unlocked{animation:none!important}
+}
+@media print{.source-seals,.cook-loader,.lock-seal{display:none!important}}
