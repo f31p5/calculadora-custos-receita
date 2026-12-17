@@ -109,7 +109,7 @@ test('XSS: escapeHtml neutraliza tags e atributos', () => {
 
 test('falsos positivos: sal não casa com salsinha nem salmão', () => {
   assert.equal(findIngredient('salsinha').label, 'Salsinha');
-  assert.equal(findIngredient('salmão'), null);
+  assert.equal(findIngredient('salmão').label, 'Salmão em postas');
   assert.equal(findIngredient('sal').label, 'Sal');
   assert.equal(findIngredient('sal grosso').label, 'Sal');
 });
