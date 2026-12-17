@@ -206,7 +206,9 @@ function toBaseQuantity(quantity, unit, ingredientName) {
     { keys: ['canela'], g: 125 },
     { keys: ['coco ralado'], g: 85 },
     { keys: ['polvilho'], g: 150 },
-    { keys: ['chocolate granulado', 'granulado'], g: 160 }
+    { keys: ['chocolate granulado', 'granulado'], g: 160 },
+    { keys: ['amido de milho', 'maisena'], g: 120 },
+    { keys: ['fuba', 'fubá'], g: 150 }
   ];
 
   function dryFactor() {
@@ -482,12 +484,38 @@ function escapeHtml(text) {
 /* Resolve packageAmount/base de um ingrediente conhecido contra a base pedida.
    Se o conhecido está em 'g' e o pedido em 'un' (ou vice-versa), tenta converter
    usando o peso da embalagem ou o peso médio por unidade. */
-function resolveKnownPackage(known, baseQuantity) {
+function resolveKnownPackage(known, baseQuantity, parsed) {
   if (known.base === baseQuantity.base) {
     return {
       base: known.base,
       packageAmount: known.packageAmount,
       packageLabel: known.packageLabel
+    };
+  }
+  // Embalagem pedida por lata/pacote/caixa de item vendido em g/ml:
+  // 1 lata de leite condensado = 395 g, 1 pacote de bolacha = 400 g etc.
+  const packageUnits = ['lata', 'pacote', 'caixa'];
+  if (baseQuantity.base === 'un' && parsed && packageUnits.includes(parsed.unit) &&
+      (known.base === 'g' || known.base === 'ml')) {
+    let factor = known.packageAmount;
+    // "1 lata de leite de vaca (medida da lata de leite condensado)" = 395 ml, nao 1 litro.
+    if (known.label === 'Leite' && parsed.unit === 'lata') factor = 395;
+    return {
+      base: known.base,
+      packageAmount: known.packageAmount,
+      packageLabel: known.packageLabel,
+      convertUnToG: factor
+    };
+  }
+  // Volume de item vendido em gramas e vice-versa, densidade aproximada 1 g/ml
+  // apenas para itens cremosos/liquidos conhecidos.
+  if ((known.base === 'g' && baseQuantity.base === 'ml') ||
+      (known.base === 'ml' && baseQuantity.base === 'g')) {
+    return {
+      base: known.base,
+      packageAmount: known.packageAmount,
+      packageLabel: known.packageLabel,
+      convertUnToG: 1
     };
   }
   // Hortifruti vendido em kg mas pedido em unidade: converte unidade pelo peso médio.
@@ -604,10 +632,10 @@ if (typeof document !== 'undefined') {
       const known = findIngredient(parsed.name);
       let entry;
       if (known) {
-        const resolved = resolveKnownPackage(known, baseQuantity);
+        const resolved = resolveKnownPackage(known, baseQuantity, parsed);
         if (resolved && (known.base === baseQuantity.base || resolved.convertUnToG)) {
           let amount = baseQuantity.amount;
-          if (resolved.convertUnToG && baseQuantity.base === 'un') {
+          if (resolved.convertUnToG) {
             amount = baseQuantity.amount * resolved.convertUnToG;
           }
           const priceKey = normalizeText(known.label);
