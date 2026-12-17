@@ -935,3 +935,11 @@ tbody td small{ display: block; margin-top: 3px; font-weight: 400; color: var(--
   .table-hint{ display: block; margin: 10px 0 0; font-size: 12.5px; font-style: italic; color: var(--ink-mute); }
   .table-wrap{ box-shadow: inset -18px 0 18px -18px rgba(42,30,23,.45); }
 }
+
+/* Acessibilidade e impressao pos-revisao */
+.field input,.field select,.field textarea{ font-size: 16px; }
+@media print{
+  main > .sheet:not(#results){ display: none !important; }
+  #results{ page-break-inside: auto; }
+  .table-wrap{ overflow: visible; }
+}
